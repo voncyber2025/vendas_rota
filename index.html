@@ -103,7 +103,7 @@
   .bar-fill { position:absolute; left:0; top:0; height:100%; border-radius:4px; background:var(--series-1); transition: width .25s ease; }
 
   /* payment legend */
-  .pay-legend { display:flex; flex-direction:column; justify-content:space-evenly; gap:6px; flex:1; min-height:0; }
+  .pay-legend { display:flex; flex-direction:column; justify-content:space-evenly; gap:6px; flex:1; min-height:0; overflow-y:auto; }
   .pay-row { display:grid; grid-template-columns: 108px 1fr auto; align-items:center; gap:8px; }
   .pay-row .bar-track { height:10px; }
   .pay-name { display:flex; align-items:center; gap:6px; font-size:11.5px; overflow:hidden; }
@@ -119,7 +119,7 @@
   .top-head { font-size:9.5px; text-transform:uppercase; letter-spacing:.02em; color:var(--text-secondary); font-weight:700; padding-bottom:5px; border-bottom:1px solid var(--grid); flex:none; }
   .top-head span { text-align:right; }
   .top-head span:first-child, .top-head span:nth-child(2) { text-align:left; }
-  .top-body { flex:1; min-height:0; display:flex; flex-direction:column; justify-content:space-evenly; overflow:hidden; }
+  .top-body { flex:1; min-height:0; display:flex; flex-direction:column; justify-content:space-evenly; overflow-y:auto; overflow-x:hidden; }
   .top-row { padding:3px 0; }
   .top-row .rank { color:var(--text-secondary); font-size:10.5px; }
   .top-row .name-cell { overflow:hidden; }
