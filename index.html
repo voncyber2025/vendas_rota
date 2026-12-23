@@ -483,9 +483,9 @@ document.getElementById('resetBtn').addEventListener('click', () => {
 window.addEventListener('resize', () => render());
 
 // ---- live data from the spreadsheet (Dashboard_Dados tab, published to the web) ----
-const SHEET_ID = '11IE6nweE3SZxVRolDgz_hVSIXeQ8n76Q3KbF7Sze2ls';
+const SHEET_PUB_ID = '2PACX-1vTWHlJM8ZhbQV0o-X5-KuywKmqPL5Gqt6f3ujq6jJZdLoXJU9aMo7SKHwgtmuzwPVT2keeHPkWcLbKf';
 const SHEET_GID = '781856172';
-const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${SHEET_GID}`;
+const CSV_URL = `https://docs.google.com/spreadsheets/d/e/${SHEET_PUB_ID}/pub?gid=${SHEET_GID}&single=true&output=csv`;
 
 function parseCSV(text){
   const rows = [];
