@@ -3,453 +3,430 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Painel de Vendas — @enfmarivonheld</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<title>Painel de Vendas</title>
 <style>
-  :root{
-    --primary:#0d9488;
-    --primary-dark:#0f766e;
-    --primary-soft:#99d8d3;
-    --blue:#2563eb;
-    --blue-soft:#bfdbfe;
-    --accent:#ec4899;
-    --bg:#f6f7fb;
-    --card:#ffffff;
-    --text:#1f2937;
-    --muted:#6b7280;
-    --border:#e5e7eb;
+  :root {
+    color-scheme: light;
+    --surface-1: #ffffff;
+    --page: #f9f9f9;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --grid: #e7e7e7;
+    --baseline: #c2c2c2;
+    --border: rgba(11,11,11,0.10);
+    --series-1: #257de0; /* blue - pix */
+    --series-2: #f47230; /* orange - mastercard */
+    --series-3: #00b894; /* aqua - visa */
+    --series-4: #f2a600; /* yellow - elo */
+    --series-5: #ee7fac; /* magenta - boleto */
+    --success: #006c10;
+    --seq-100:#cce3fd; --seq-200:#9dc8f7; --seq-300:#6aabf1; --seq-400:#338ced; --seq-450:#257de0; --seq-550:#1b64be;
   }
-  *{box-sizing:border-box;}
-  body{
-    margin:0;
-    font-family:'Segoe UI', Roboto, Arial, sans-serif;
-    background:var(--bg);
-    color:var(--text);
+  * { box-sizing: border-box; }
+  html,body { margin:0; padding:0; }
+  body {
+    background: var(--page);
+    color: var(--text-primary);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
-  header{
-    background:linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-    color:#fff;
-    padding:clamp(18px,4vw,28px) clamp(16px,4vw,32px);
-  }
-  header h1{margin:0; font-size:clamp(18px,2.4vw,24px); font-weight:700;}
-  header p{margin:6px 0 0; font-size:13px; opacity:.9;}
-  main{max-width:1320px; margin:0 auto; padding:20px clamp(12px,4vw,32px) 60px;}
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 28px 24px 60px; }
 
-  .filters{
-    background:var(--card); border:1px solid var(--border); border-radius:12px;
-    padding:16px 18px; margin-bottom:18px; box-shadow:0 1px 2px rgba(0,0,0,.03);
-  }
-  .filters-row{display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end;}
-  .filter-group{display:flex; flex-direction:column; gap:6px; flex:1 1 160px; min-width:150px;}
-  .filter-group label{font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em;}
-  .filter-group select{
-    padding:9px 10px; border-radius:8px; border:1px solid var(--border);
-    font-size:14px; background:#fff; color:var(--text); width:100%;
-  }
-  .btn-clear{
-    padding:9px 16px; border-radius:8px; border:1px solid var(--primary);
-    background:#fff; color:var(--primary); font-size:13px; font-weight:600;
-    cursor:pointer; height:38px; white-space:nowrap;
-  }
-  .btn-clear:hover{background:var(--primary); color:#fff;}
-  .quick-ranges{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; padding-top:14px; border-top:1px solid var(--border);}
-  .chip{
-    padding:6px 14px; border-radius:999px; border:1px solid var(--border);
-    background:#fafbfc; color:var(--muted); font-size:12.5px; font-weight:600;
-    cursor:pointer;
-  }
-  .chip:hover{border-color:var(--primary); color:var(--primary);}
-  .chip.active{background:var(--primary); border-color:var(--primary); color:#fff;}
+  header.top { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:22px; }
+  header.top h1 { font-size: 22px; font-weight: 700; margin: 0 0 4px; }
+  header.top p { margin:0; color: var(--text-secondary); font-size: 13px; }
+  .updated { font-size:12px; color: var(--text-secondary); text-align:right; }
 
-  .kpis{
-    display:grid; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); gap:14px; margin-bottom:22px;
+  .filters {
+    display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+    background: var(--surface-1); border:1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 20px;
   }
-  .kpi-card{
-    background:var(--card); border:1px solid var(--border); border-radius:12px;
-    padding:16px 18px; box-shadow:0 1px 2px rgba(0,0,0,.03);
+  .filters label { font-size:12px; color:var(--text-secondary); display:flex; flex-direction:column; gap:4px; font-weight:600; }
+  .filters select {
+    font-family: inherit; font-size: 13px; color: var(--text-primary);
+    padding: 7px 10px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--surface-1); min-width: 150px; cursor:pointer;
   }
-  .kpi-card .label{font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.04em;}
-  .kpi-card .value{font-size:clamp(18px,2.2vw,23px); font-weight:700; margin-top:6px; color:var(--text); line-height:1.2;}
-  .kpi-card .sub{font-size:11.5px; color:var(--muted); margin-top:4px;}
-  .kpi-card.v-blue .value{color:var(--blue);}
-  .kpi-card.v-accent{background:linear-gradient(135deg, #fdf2f8, #fff);}
-  .kpi-card.v-accent .value{color:var(--accent); font-size:clamp(15px,1.8vw,18px);}
+  .filters .reset {
+    margin-left:auto; font-size:12px; color: var(--series-1); background:none; border:none;
+    cursor:pointer; font-weight:600; padding:7px 4px;
+  }
+  .filters .reset:hover { text-decoration: underline; }
 
-  .charts-grid{
-    display:grid; grid-template-columns:repeat(2, 1fr); gap:16px; margin-bottom:22px;
+  .kpis { display:grid; grid-template-columns: repeat(4, 1fr); gap:14px; margin-bottom: 20px; }
+  .kpi {
+    background: var(--surface-1); border:1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px;
   }
-  @media (max-width: 900px){ .charts-grid{grid-template-columns:1fr;} }
-  .card{
-    background:var(--card); border:1px solid var(--border); border-radius:12px;
-    padding:18px 20px; box-shadow:0 1px 2px rgba(0,0,0,.03); min-width:0;
-  }
-  .card h2{margin:0 0 4px; font-size:14.5px; font-weight:700; color:var(--text);}
-  .card .card-sub{margin:0 0 12px; font-size:12px; color:var(--muted);}
-  .card canvas{max-height:300px;}
+  .kpi .label { font-size:12px; color:var(--text-secondary); font-weight:600; text-transform:uppercase; letter-spacing:.02em; }
+  .kpi .value { font-size: 26px; font-weight:700; margin-top:6px; line-height:1.15; }
+  .kpi .sub { font-size:12px; color:var(--text-secondary); margin-top:4px; }
 
-  table{width:100%; border-collapse:collapse; font-size:13.5px;}
-  th, td{padding:9px 10px; text-align:left; border-bottom:1px solid var(--border); white-space:nowrap;}
-  th{color:var(--muted); font-weight:700; font-size:11.5px; text-transform:uppercase; letter-spacing:.02em; background:#fafafa; position:sticky; top:0;}
-  td.num, th.num{text-align:right; font-variant-numeric:tabular-nums;}
-  td.rank{text-align:center; color:var(--muted); font-weight:700; width:30px;}
-  tbody tr:hover{background:#fafbfc;}
-  tbody tr.top3{background:#f0fdfa;}
-  .table-wrap{overflow-x:auto;}
-  footer{text-align:center; color:var(--muted); font-size:12px; padding:20px;}
-  .empty-msg{padding:30px; text-align:center; color:var(--muted); font-size:14px;}
-  .tables-grid{display:grid; grid-template-columns:1fr; gap:16px;}
+  .grid { display:grid; grid-template-columns: 1.4fr 1fr; gap:14px; margin-bottom:14px; }
+  .card {
+    background: var(--surface-1); border:1px solid var(--border); border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .card h2 { font-size:14px; font-weight:700; margin:0 0 2px; }
+  .card .hint { font-size:12px; color:var(--text-secondary); margin:0 0 14px; }
+
+  /* bar chart (divs) */
+  .bars { display:flex; flex-direction:column; gap:10px; }
+  .bar-row { display:grid; grid-template-columns: 220px 1fr 86px; align-items:center; gap:10px; }
+  .bar-row .name { font-size:12.5px; color:var(--text-primary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar-track { position:relative; height:18px; background:var(--grid); border-radius:4px; overflow:hidden; }
+  .bar-fill { position:absolute; left:0; top:0; height:100%; border-radius:4px; background:var(--series-1); transition: width .25s ease; }
+  .bar-row .val { font-size:12.5px; font-weight:600; text-align:right; font-variant-numeric: tabular-nums; }
+
+  /* monthly trend chart (svg) */
+  #trendChart { width:100%; height: 230px; display:block; overflow: visible; }
+  .trend-tooltip, .pay-tooltip {
+    position:absolute; display:none; pointer-events:none;
+    background: #191919; color:#fff; font-size:11.5px; padding:6px 9px; border-radius:6px;
+    white-space:nowrap; z-index: 5; transform: translate(-50%, -100%); font-variant-numeric: tabular-nums;
+  }
+  .chart-wrap { position:relative; }
+
+  /* payment legend/donut */
+  .pay-legend { display:flex; flex-direction:column; gap:14px; margin-top: 10px; }
+  .pay-row { display:flex; flex-direction:column; gap:5px; }
+  .pay-item { display:flex; align-items:center; gap:8px; font-size:12.5px; }
+  .pay-dot { width:10px; height:10px; border-radius:50%; flex:none; }
+  .pay-item .pname { flex:1; }
+  .pay-item .pval { font-weight:600; font-variant-numeric: tabular-nums; }
+  .pay-item .ppct { color:var(--text-secondary); width:44px; text-align:right; }
+
+  table.topTable { width:100%; border-collapse: collapse; font-size: 13px; }
+  table.topTable th {
+    text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.02em;
+    color: var(--text-secondary); font-weight:600; padding: 0 10px 8px; border-bottom:1px solid var(--grid);
+  }
+  table.topTable td { padding: 9px 10px; border-bottom: 1px solid var(--grid); }
+  table.topTable tr:last-child td { border-bottom:none; }
+  table.topTable td.num { text-align:right; font-variant-numeric: tabular-nums; }
+  table.topTable td.rank { color:var(--text-secondary); width:28px; }
+
+  .empty { color: var(--text-secondary); font-size:13px; padding: 30px 0; text-align:center; }
+
+  footer.note { font-size:11.5px; color:var(--text-secondary); text-align:center; margin-top: 18px; }
+
+  @media (max-width: 920px) {
+    .kpis { grid-template-columns: repeat(2,1fr); }
+    .grid { grid-template-columns: 1fr; }
+    .bar-row { grid-template-columns: 140px 1fr 70px; }
+  }
+  @media print {
+    body { background:#fff; }
+    .filters select, .filters .reset { display:none; }
+  }
 </style>
 </head>
 <body>
+<div class="wrap">
 
-<header>
-  <h1>Painel de Vendas — @enfmarivonheld</h1>
-  <p>Vendas pagas (Kiwify) · valor, quantidade e ranking de produtos, por período</p>
-</header>
+  <header class="top">
+    <div>
+      <h1>Painel de Vendas</h1>
+      <p>Dados consolidados Kiwify — atualizado conforme a planilha "Consolidado de Vendas - Rota"</p>
+    </div>
+    <div class="updated" id="rangeInfo"></div>
+  </header>
 
-<main>
   <div class="filters">
-    <div class="filters-row">
-      <div class="filter-group">
-        <label for="f-ano">Ano</label>
-        <select id="f-ano"><option value="">Todos</option></select>
-      </div>
-      <div class="filter-group">
-        <label for="f-mes">Mês</label>
-        <select id="f-mes"><option value="">Todos</option></select>
-      </div>
-      <div class="filter-group" style="flex:2 1 220px;">
-        <label for="f-produto">Produto</label>
-        <select id="f-produto"><option value="">Todos</option></select>
-      </div>
-      <button class="btn-clear" onclick="limparFiltros()">Limpar filtros</button>
-    </div>
-    <div class="quick-ranges" id="quick-ranges">
-      <button class="chip" data-range="all">Todos os períodos</button>
-      <button class="chip" data-range="mes-atual">Mês atual</button>
-      <button class="chip" data-range="ano-atual">Ano atual</button>
-      <button class="chip" data-range="ultimos-3m">Últimos 3 meses</button>
-    </div>
+    <label>Ano
+      <select id="fYear"></select>
+    </label>
+    <label>Mês
+      <select id="fMonth"></select>
+    </label>
+    <label>Forma de pagamento
+      <select id="fPay"></select>
+    </label>
+    <button class="reset" id="resetBtn">Limpar filtros</button>
   </div>
 
   <div class="kpis">
-    <div class="kpi-card">
-      <div class="label">Vendas (qtde)</div>
-      <div class="value" id="kpi-qtde">-</div>
-    </div>
-    <div class="kpi-card">
-      <div class="label">Valor</div>
-      <div class="value" id="kpi-total">-</div>
-    </div>
-    <div class="kpi-card">
-      <div class="label">Ticket Médio</div>
-      <div class="value" id="kpi-ticket">-</div>
-    </div>
-    <div class="kpi-card v-blue">
-      <div class="label">Valor Líquido Recebido</div>
-      <div class="value" id="kpi-liquido">-</div>
-      <div class="sub">após taxas da Kiwify</div>
-    </div>
-    <div class="kpi-card">
-      <div class="label">Produtos Distintos</div>
-      <div class="value" id="kpi-produtos">-</div>
-    </div>
-    <div class="kpi-card v-accent">
-      <div class="label">Produto Campeão</div>
-      <div class="value" id="kpi-campeao">-</div>
-      <div class="sub" id="kpi-campeao-sub"></div>
+    <div class="kpi"><div class="label">Faturamento</div><div class="value" id="kpiRevenue">—</div><div class="sub" id="kpiRevenueSub"></div></div>
+    <div class="kpi"><div class="label">Vendas</div><div class="value" id="kpiCount">—</div><div class="sub" id="kpiCountSub"></div></div>
+    <div class="kpi"><div class="label">Ticket médio</div><div class="value" id="kpiAvg">—</div><div class="sub">por venda</div></div>
+    <div class="kpi"><div class="label">Produto mais vendido</div><div class="value" id="kpiTop" style="font-size:16px;">—</div><div class="sub" id="kpiTopSub"></div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px;">
+    <h2>Faturamento por mês</h2>
+    <p class="hint">Receita total (R$) por mês no período filtrado</p>
+    <div class="chart-wrap">
+      <svg id="trendChart"></svg>
+      <div class="trend-tooltip" id="trendTooltip"></div>
     </div>
   </div>
 
-  <div class="charts-grid">
+  <div class="grid">
     <div class="card">
-      <h2>Valor por Período</h2>
-      <p class="card-sub">Soma do valor das vendas pagas, por mês</p>
-      <canvas id="chartValorPeriodo"></canvas>
+      <h2>Top 10 produtos mais vendidos</h2>
+      <p class="hint">Por faturamento total, no período filtrado</p>
+      <div class="bars" id="topBars"></div>
     </div>
     <div class="card">
-      <h2>Quantidade de Vendas por Período</h2>
-      <p class="card-sub">Número de vendas pagas, por mês</p>
-      <canvas id="chartQtdePeriodo"></canvas>
-    </div>
-    <div class="card">
-      <h2>Top 10 Mais Vendidos</h2>
-      <p class="card-sub">Produtos por quantidade de vendas</p>
-      <canvas id="chartTop10Qtde"></canvas>
-    </div>
-    <div class="card">
-      <h2>Top 10 por Receita</h2>
-      <p class="card-sub">Produtos por valor gerado</p>
-      <canvas id="chartTop10Valor"></canvas>
+      <h2>Forma de pagamento</h2>
+      <p class="hint">Participação no faturamento filtrado</p>
+      <div class="pay-legend" id="payLegend"></div>
     </div>
   </div>
 
-  <div class="tables-grid">
-    <div class="card">
-      <h2>Detalhamento por Produto</h2>
-      <div class="table-wrap">
-        <table id="tabelaProduto">
-          <thead>
-            <tr>
-              <th class="rank">#</th>
-              <th>Produto</th>
-              <th class="num">Qtde</th>
-              <th class="num">Valor</th>
-              <th class="num">Ticket Médio</th>
-              <th class="num">% do Faturamento</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Detalhamento por Período</h2>
-      <div class="table-wrap">
-        <table id="tabelaPeriodo">
-          <thead>
-            <tr>
-              <th>Período</th>
-              <th class="num">Qtde</th>
-              <th class="num">Valor</th>
-              <th class="num">Ticket Médio</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
+  <div class="card">
+    <h2>Detalhamento — Top 10 produtos</h2>
+    <p class="hint">Quantidade, faturamento e ticket médio por produto</p>
+    <table class="topTable" id="topTable">
+      <thead>
+        <tr><th class="rank">#</th><th>Produto</th><th style="text-align:right">Qtd.</th><th style="text-align:right">Faturamento</th><th style="text-align:right">Ticket médio</th><th style="text-align:right">% do total</th></tr>
+      </thead>
+      <tbody id="topTableBody"></tbody>
+    </table>
   </div>
 
-  <footer>Painel gerado a partir da exportação de vendas (Kiwify) do Excel · dados de vendas com status "paga"</footer>
-</main>
+  <footer class="note">Painel gerado a partir da planilha de vendas (base Kiwify) — Vonheld Gestão</footer>
+</div>
 
 <script>
-const VENDAS = [{"ano": 2026, "mes": 12, "dia": 21, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 12, "dia": 21, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 12, "dia": 18, "produto": "Estruturação de Currículo", "cupom": "", "valor": 300.0, "valorLiquido": 270.54}, {"ano": 2026, "mes": 12, "dia": 18, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 12, "dia": 17, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 12, "dia": 15, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 50.42, "valorLiquido": 41.1}, {"ano": 2026, "mes": 12, "dia": 15, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 12, "dia": 15, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 12, "dia": 14, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 50.42, "valorLiquido": 41.1}, {"ano": 2026, "mes": 12, "dia": 13, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 12, "dia": 13, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 12, "dia": 12, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 12, "dia": 12, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 20.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 12, "dia": 11, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 12, "dia": 11, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 12, "dia": 11, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 12, "dia": 11, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 12, "dia": 11, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 12, "dia": 10, "produto": "Estruturação de Currículo", "cupom": "", "valor": 222.76, "valorLiquido": 177.62}, {"ano": 2026, "mes": 12, "dia": 10, "produto": "Estruturação de Currículo", "cupom": "", "valor": 208.32, "valorLiquido": 177.62}, {"ano": 2026, "mes": 12, "dia": 9, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 12, "dia": 9, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 53.03, "valorLiquido": 41.1}, {"ano": 2026, "mes": 12, "dia": 7, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 12, "dia": 7, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 12, "dia": 6, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 12, "dia": 6, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 58.5, "valorLiquido": 41.1}, {"ano": 2026, "mes": 12, "dia": 4, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 12, "dia": 4, "produto": "Estruturação de Currículo", "cupom": "", "valor": 197.9, "valorLiquido": 177.62}, {"ano": 2026, "mes": 12, "dia": 4, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 12, "dia": 4, "produto": "Estruturação de Currículo com Acompanhamento", "cupom": "", "valor": 197.9, "valorLiquido": 177.62}, {"ano": 2026, "mes": 12, "dia": 4, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 12, "dia": 3, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 12, "dia": 3, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 12, "dia": 3, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 12, "dia": 3, "produto": "Estruturação de Currículo com Acompanhamento", "cupom": "", "valor": 197.9, "valorLiquido": 177.62}, {"ano": 2026, "mes": 12, "dia": 2, "produto": "Estruturação de Currículo com Acompanhamento", "cupom": "", "valor": 197.9, "valorLiquido": 177.62}, {"ano": 2026, "mes": 12, "dia": 1, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 51.28, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 30, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 30, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 29, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 27, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 50.42, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 27, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 52.15, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 26, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 26, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 54.82, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 26, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 25, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 24, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 24, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 11, "dia": 23, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 11, "dia": 23, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 11, "dia": 22, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 11, "dia": 22, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 11, "dia": 22, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 11, "dia": 22, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 11, "dia": 22, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 11, "dia": 22, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 11, "dia": 22, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 11, "dia": 22, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 11, "dia": 21, "produto": "Imersão: Rota do Primeiro Emprego na Enfermagem", "cupom": "", "valor": 19.0, "valorLiquido": 14.8}, {"ano": 2026, "mes": 11, "dia": 20, "produto": "Estruturação de Currículo", "cupom": "", "valor": 211.87, "valorLiquido": 177.62}, {"ano": 2026, "mes": 11, "dia": 20, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 18, "produto": "Estruturação de Currículo", "cupom": "", "valor": 197.9, "valorLiquido": 177.62}, {"ano": 2026, "mes": 11, "dia": 18, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 18, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 18, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 58.5, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 17, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 17, "produto": "Estruturação de Currículo", "cupom": "", "valor": 197.9, "valorLiquido": 177.62}, {"ano": 2026, "mes": 11, "dia": 16, "produto": "Estruturação de Currículo", "cupom": "", "valor": 208.32, "valorLiquido": 177.62}, {"ano": 2026, "mes": 11, "dia": 15, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 15, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 13, "produto": "Estruturação de Currículo com Acompanhamento", "cupom": "", "valor": 197.9, "valorLiquido": 177.62}, {"ano": 2026, "mes": 11, "dia": 10, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 11, "dia": 10, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 50.42, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 9, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 11, "dia": 5, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 5, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 51.28, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 4, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 3, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 57.57, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 3, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 50.42, "valorLiquido": 41.1}, {"ano": 2026, "mes": 11, "dia": 2, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 10, "dia": 21, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 10, "dia": 19, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 10, "dia": 19, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 10, "dia": 16, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 10, "dia": 16, "produto": "Estruturação de Currículo", "cupom": "", "valor": 104.81, "valorLiquido": 86.61}, {"ano": 2026, "mes": 10, "dia": 16, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 10, "dia": 15, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 10, "dia": 15, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 10, "dia": 15, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 10, "dia": 13, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 10, "dia": 9, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 10, "dia": 7, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 10, "dia": 7, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 51.28, "valorLiquido": 41.1}, {"ano": 2026, "mes": 9, "dia": 30, "produto": "Rota Academy", "cupom": "", "valor": 174.09, "valorLiquido": 143.03}, {"ano": 2026, "mes": 9, "dia": 30, "produto": "Rota Academy", "cupom": "", "valor": 159.9, "valorLiquido": 143.03}, {"ano": 2026, "mes": 9, "dia": 29, "produto": "Rota Academy", "cupom": "", "valor": 192.17, "valorLiquido": 143.03}, {"ano": 2026, "mes": 9, "dia": 28, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 9, "dia": 28, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 9, "dia": 23, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 9, "dia": 23, "produto": "Rota Academy", "cupom": "", "valor": 174.09, "valorLiquido": 143.03}, {"ano": 2026, "mes": 9, "dia": 23, "produto": "Rota Academy", "cupom": "", "valor": 174.09, "valorLiquido": 143.03}, {"ano": 2026, "mes": 9, "dia": 23, "produto": "Rota Academy", "cupom": "", "valor": 171.19, "valorLiquido": 143.03}, {"ano": 2026, "mes": 9, "dia": 22, "produto": "Rota Academy", "cupom": "", "valor": 179.99, "valorLiquido": 143.03}, {"ano": 2026, "mes": 9, "dia": 22, "produto": "Rota Academy", "cupom": "", "valor": 179.99, "valorLiquido": 143.03}, {"ano": 2026, "mes": 9, "dia": 22, "produto": "Rota Academy", "cupom": "", "valor": 168.32, "valorLiquido": 143.03}, {"ano": 2026, "mes": 9, "dia": 22, "produto": "Rota Academy", "cupom": "", "valor": 171.19, "valorLiquido": 143.03}, {"ano": 2026, "mes": 9, "dia": 21, "produto": "Rota Academy", "cupom": "", "valor": 198.45, "valorLiquido": 143.03}, {"ano": 2026, "mes": 9, "dia": 21, "produto": "Rota Academy", "cupom": "", "valor": 159.9, "valorLiquido": 143.03}, {"ano": 2026, "mes": 9, "dia": 21, "produto": "Rota Academy", "cupom": "", "valor": 159.9, "valorLiquido": 143.03}, {"ano": 2026, "mes": 9, "dia": 4, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 9, "dia": 2, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 9, "dia": 1, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 9, "dia": 1, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 8, "dia": 25, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 8, "dia": 21, "produto": "Documentação Residência", "cupom": "", "valor": 215.46, "valorLiquido": 177.62}, {"ano": 2026, "mes": 8, "dia": 19, "produto": "Estruturação de Currículo", "cupom": "", "valor": 104.81, "valorLiquido": 86.61}, {"ano": 2026, "mes": 8, "dia": 14, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 8, "dia": 11, "produto": "Combo Estruturação de Currículo + Ebook Método", "cupom": "", "valor": 135.8, "valorLiquido": 121.1}, {"ano": 2026, "mes": 8, "dia": 10, "produto": "Documentação Residência", "cupom": "", "valor": 197.9, "valorLiquido": 177.62}, {"ano": 2026, "mes": 8, "dia": 4, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 37.9, "valorLiquido": 32.0}, {"ano": 2026, "mes": 8, "dia": 2, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 42.66, "valorLiquido": 32.0}, {"ano": 2026, "mes": 8, "dia": 1, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 7, "dia": 28, "produto": "Estruturação de Currículo", "cupom": "", "valor": 103.05, "valorLiquido": 86.61}, {"ano": 2026, "mes": 7, "dia": 21, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 7, "dia": 21, "produto": "Estruturação de Currículo", "cupom": "", "valor": 121.5, "valorLiquido": 86.61}, {"ano": 2026, "mes": 7, "dia": 16, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 7, "dia": 15, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 7, "dia": 15, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 47.9, "valorLiquido": 41.1}, {"ano": 2026, "mes": 7, "dia": 14, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 7, "dia": 14, "produto": "Atualização para Alunos | Currículo de Impacto", "cupom": "", "valor": 47.18, "valorLiquido": 33.82}, {"ano": 2026, "mes": 7, "dia": 12, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 7, "dia": 8, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 7, "dia": 2, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 6, "dia": 30, "produto": "Meu Primeiro Currículo de Enfermagem", "cupom": "", "valor": 52.15, "valorLiquido": 41.1}, {"ano": 2026, "mes": 6, "dia": 29, "produto": "Estruturação de Currículo", "cupom": "", "valor": 106.59, "valorLiquido": 86.61}, {"ano": 2026, "mes": 6, "dia": 26, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 6, "dia": 14, "produto": "Plataforma Mentorei", "cupom": "", "valor": 29.9, "valorLiquido": 24.72}, {"ano": 2026, "mes": 6, "dia": 14, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 6, "dia": 14, "produto": "Currículo de Impacto | Taxa de urgência", "cupom": "", "valor": 137.37, "valorLiquido": 122.53}, {"ano": 2026, "mes": 6, "dia": 9, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 6, "dia": 5, "produto": "Estruturação de Currículo", "cupom": "", "valor": 103.05, "valorLiquido": 86.61}, {"ano": 2026, "mes": 6, "dia": 5, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 5, "dia": 14, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 5, "dia": 12, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 5, "dia": 12, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 197.9, "valorLiquido": 177.62}, {"ano": 2026, "mes": 5, "dia": 12, "produto": "Estruturação de Currículo", "cupom": "", "valor": 97.9, "valorLiquido": 86.61}, {"ano": 2026, "mes": 5, "dia": 11, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 197.9, "valorLiquido": 177.62}, {"ano": 2026, "mes": 5, "dia": 7, "produto": "Estruturação de Currículo", "cupom": "", "valor": 103.05, "valorLiquido": 86.61}, {"ano": 2026, "mes": 4, "dia": 26, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 197.9, "valorLiquido": 177.62}, {"ano": 2026, "mes": 4, "dia": 24, "produto": "Estruturação de Currículo", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 4, "dia": 16, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 197.9, "valorLiquido": 177.62}, {"ano": 2026, "mes": 4, "dia": 14, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 208.32, "valorLiquido": 177.62}, {"ano": 2026, "mes": 3, "dia": 20, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 163.2, "valorLiquido": 133.93}, {"ano": 2026, "mes": 3, "dia": 17, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 157.79, "valorLiquido": 133.93}, {"ano": 2026, "mes": 3, "dia": 17, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 160.48, "valorLiquido": 133.93}, {"ano": 2026, "mes": 3, "dia": 16, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 174.38, "valorLiquido": 133.93}, {"ano": 2026, "mes": 3, "dia": 13, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 165.95, "valorLiquido": 133.93}, {"ano": 2026, "mes": 3, "dia": 13, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 149.9, "valorLiquido": 133.93}, {"ano": 2026, "mes": 3, "dia": 10, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 149.9, "valorLiquido": 133.93}, {"ano": 2026, "mes": 3, "dia": 10, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 186.04, "valorLiquido": 133.93}, {"ano": 2026, "mes": 3, "dia": 9, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 149.9, "valorLiquido": 133.93}, {"ano": 2026, "mes": 2, "dia": 28, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 2, "dia": 25, "produto": "Currículo de Impacto | Taxa de urgência", "cupom": "", "valor": 137.37, "valorLiquido": 122.53}, {"ano": 2026, "mes": 2, "dia": 20, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 115.69, "valorLiquido": 97.53}, {"ano": 2026, "mes": 2, "dia": 19, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 115.69, "valorLiquido": 97.53}, {"ano": 2026, "mes": 2, "dia": 18, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 2, "dia": 13, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 115.69, "valorLiquido": 97.53}, {"ano": 2026, "mes": 2, "dia": 10, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 2, "dia": 10, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 119.65, "valorLiquido": 97.53}, {"ano": 2026, "mes": 2, "dia": 9, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 2, "dia": 9, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 2, "dia": 9, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 2, "dia": 9, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 2, "dia": 7, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 2, "dia": 6, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 119.65, "valorLiquido": 97.53}, {"ano": 2026, "mes": 2, "dia": 5, "produto": "Combo | LinkedIn + Currículo de Impacto", "cupom": "", "valor": 364.88, "valorLiquido": 312.98}, {"ano": 2026, "mes": 2, "dia": 5, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 2, "dia": 4, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 117.66, "valorLiquido": 97.53}, {"ano": 2026, "mes": 2, "dia": 4, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 115.69, "valorLiquido": 97.53}, {"ano": 2026, "mes": 2, "dia": 4, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 119.65, "valorLiquido": 97.53}, {"ano": 2026, "mes": 2, "dia": 4, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 2, "dia": 3, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 2, "dia": 3, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 2, "dia": 2, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 115.69, "valorLiquido": 97.53}, {"ano": 2026, "mes": 1, "dia": 31, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 136.39, "valorLiquido": 97.53}, {"ano": 2026, "mes": 1, "dia": 30, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 1, "dia": 30, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 1, "dia": 29, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 117.66, "valorLiquido": 97.53}, {"ano": 2026, "mes": 1, "dia": 29, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 1, "dia": 29, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 115.69, "valorLiquido": 97.53}, {"ano": 2026, "mes": 1, "dia": 28, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 136.39, "valorLiquido": 97.53}, {"ano": 2026, "mes": 1, "dia": 27, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 1, "dia": 26, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 1, "dia": 26, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 1, "dia": 23, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 117.66, "valorLiquido": 97.53}, {"ano": 2026, "mes": 1, "dia": 23, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "EEAN15", "valor": 115.94, "valorLiquido": 82.53}, {"ano": 2026, "mes": 1, "dia": 23, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 1, "dia": 23, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 115.69, "valorLiquido": 97.53}, {"ano": 2026, "mes": 1, "dia": 15, "produto": "Currículo de Impacto | Taxa de urgência", "cupom": "", "valor": 147.07, "valorLiquido": 122.53}, {"ano": 2026, "mes": 1, "dia": 15, "produto": "Consultoria | LinkedIn", "cupom": "", "valor": 297.9, "valorLiquido": 268.63}, {"ano": 2026, "mes": 1, "dia": 13, "produto": "Atualização Lattes | (28 cert.) + Currículo de Impacto", "cupom": "", "valor": 378.7, "valorLiquido": 342.16}, {"ano": 2026, "mes": 1, "dia": 13, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 1, "dia": 9, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 1, "dia": 8, "produto": "Currículo de Impacto | Taxa de urgência", "cupom": "", "valor": 137.37, "valorLiquido": 122.53}, {"ano": 2026, "mes": 1, "dia": 8, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 1, "dia": 6, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "MENTOREI20", "valor": 87.92, "valorLiquido": 77.53}, {"ano": 2026, "mes": 1, "dia": 6, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "MENTOREI20", "valor": 87.92, "valorLiquido": 77.53}, {"ano": 2026, "mes": 1, "dia": 6, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "MENTOREI20", "valor": 87.92, "valorLiquido": 77.53}, {"ano": 2026, "mes": 1, "dia": 5, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 115.69, "valorLiquido": 97.53}, {"ano": 2026, "mes": 1, "dia": 5, "produto": "Atualização Lattes | Quantidade Personalizada (26 certificados)", "cupom": "", "valor": 229.9, "valorLiquido": 206.74}, {"ano": 2026, "mes": 1, "dia": 5, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 117.66, "valorLiquido": 97.53}, {"ano": 2026, "mes": 1, "dia": 3, "produto": "Acompanhamento + Job Hunting | Carreira de Impacto", "cupom": "", "valor": 397.9, "valorLiquido": 359.64}, {"ano": 2026, "mes": 1, "dia": 3, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 136.39, "valorLiquido": 97.53}, {"ano": 2026, "mes": 1, "dia": 3, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2026, "mes": 1, "dia": 1, "produto": "Currículo de Impacto | Taxa de urgência", "cupom": "", "valor": 144.6, "valorLiquido": 122.53}, {"ano": 2025, "mes": 12, "dia": 29, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2025, "mes": 12, "dia": 29, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2025, "mes": 12, "dia": 28, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 117.66, "valorLiquido": 97.53}, {"ano": 2025, "mes": 12, "dia": 28, "produto": "Currículo de Impacto | Taxa de urgência", "cupom": "", "valor": 137.37, "valorLiquido": 122.53}, {"ano": 2025, "mes": 12, "dia": 24, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "MENTOREI20", "valor": 87.92, "valorLiquido": 77.53}, {"ano": 2025, "mes": 12, "dia": 24, "produto": "Atualização Lattes | Até 15 certificados", "cupom": "", "valor": 179.8, "valorLiquido": 161.15}, {"ano": 2025, "mes": 12, "dia": 22, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "MENTOREI20", "valor": 87.92, "valorLiquido": 77.53}, {"ano": 2025, "mes": 12, "dia": 19, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2025, "mes": 12, "dia": 18, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "MENTOREI20", "valor": 87.92, "valorLiquido": 77.53}, {"ano": 2025, "mes": 12, "dia": 17, "produto": "Reestruturação | LinkedIn", "cupom": "", "valor": 297.9, "valorLiquido": 268.63}, {"ano": 2025, "mes": 12, "dia": 17, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "MENTOREI20", "valor": 92.55, "valorLiquido": 77.53}, {"ano": 2025, "mes": 12, "dia": 17, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "MENTOREI20", "valor": 97.34, "valorLiquido": 77.53}, {"ano": 2025, "mes": 12, "dia": 17, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2025, "mes": 12, "dia": 17, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "MENTOREI20", "valor": 87.92, "valorLiquido": 77.53}, {"ano": 2025, "mes": 12, "dia": 17, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "MENTOREI20", "valor": 92.55, "valorLiquido": 77.53}, {"ano": 2025, "mes": 12, "dia": 16, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "MENTOREI20", "valor": 97.34, "valorLiquido": 77.53}, {"ano": 2025, "mes": 12, "dia": 15, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "MENTOREI20", "valor": 109.12, "valorLiquido": 77.53}, {"ano": 2025, "mes": 12, "dia": 14, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2025, "mes": 12, "dia": 12, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 117.66, "valorLiquido": 97.53}, {"ano": 2025, "mes": 12, "dia": 11, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2025, "mes": 12, "dia": 7, "produto": "Currículo de Impacto | Taxa de urgência", "cupom": "", "valor": 170.49, "valorLiquido": 122.53}, {"ano": 2025, "mes": 12, "dia": 5, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 117.66, "valorLiquido": 97.53}, {"ano": 2025, "mes": 12, "dia": 4, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 71.47, "valorLiquido": 59.31}, {"ano": 2025, "mes": 12, "dia": 1, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2025, "mes": 11, "dia": 30, "produto": "Imersão: Aplicando para vagas na Enfermagem de forma ESTRATÉGICA", "cupom": "", "valor": 57.9, "valorLiquido": 50.2}, {"ano": 2025, "mes": 11, "dia": 26, "produto": "Currículo de Impacto | Taxa de urgência", "cupom": "", "valor": 137.37, "valorLiquido": 122.53}, {"ano": 2025, "mes": 11, "dia": 26, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 115.69, "valorLiquido": 97.53}, {"ano": 2025, "mes": 11, "dia": 25, "produto": "Imersão: Aplicando para vagas na Enfermagem de forma ESTRATÉGICA", "cupom": "", "valor": 57.9, "valorLiquido": 50.2}, {"ano": 2025, "mes": 11, "dia": 24, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2025, "mes": 11, "dia": 23, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 134.23, "valorLiquido": 97.53}, {"ano": 2025, "mes": 11, "dia": 20, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2025, "mes": 11, "dia": 17, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2025, "mes": 11, "dia": 15, "produto": "Imersão: Aplicando para vagas na Enfermagem de forma ESTRATÉGICA", "cupom": "", "valor": 71.86, "valorLiquido": 50.2}, {"ano": 2025, "mes": 11, "dia": 15, "produto": "Imersão: Aplicando para vagas na Enfermagem de forma ESTRATÉGICA", "cupom": "", "valor": 57.9, "valorLiquido": 50.2}, {"ano": 2025, "mes": 11, "dia": 11, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 117.66, "valorLiquido": 97.53}, {"ano": 2025, "mes": 11, "dia": 9, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 109.9, "valorLiquido": 97.53}, {"ano": 2025, "mes": 11, "dia": 9, "produto": "Imersão: Aplicando para vagas na Enfermagem de forma ESTRATÉGICA", "cupom": "", "valor": 57.9, "valorLiquido": 50.2}, {"ano": 2025, "mes": 10, "dia": 13, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 87.0, "valorLiquido": 76.69}, {"ano": 2025, "mes": 10, "dia": 9, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 104.56, "valorLiquido": 76.69}, {"ano": 2025, "mes": 10, "dia": 8, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 91.58, "valorLiquido": 76.69}, {"ano": 2025, "mes": 10, "dia": 5, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 91.58, "valorLiquido": 76.69}, {"ano": 2025, "mes": 9, "dia": 28, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 87.0, "valorLiquido": 76.69}, {"ano": 2025, "mes": 9, "dia": 25, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 87.0, "valorLiquido": 76.69}, {"ano": 2025, "mes": 9, "dia": 12, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 87.0, "valorLiquido": 76.69}, {"ano": 2025, "mes": 9, "dia": 8, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 96.32, "valorLiquido": 76.69}, {"ano": 2025, "mes": 9, "dia": 5, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 87.0, "valorLiquido": 76.69}, {"ano": 2025, "mes": 9, "dia": 5, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 87.0, "valorLiquido": 76.69}, {"ano": 2025, "mes": 9, "dia": 5, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 87.0, "valorLiquido": 76.69}, {"ano": 2025, "mes": 9, "dia": 4, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 87.0, "valorLiquido": 76.69}, {"ano": 2025, "mes": 9, "dia": 3, "produto": "Currículo de Impacto | @enfmarivonheld", "cupom": "", "valor": 87.0, "valorLiquido": 76.69}, {"ano": 2025, "mes": 7, "dia": 30, "produto": "Planilha de Estudos | @enfmarivonheld", "cupom": "", "valor": 67.05, "valorLiquido": 47.47}, {"ano": 2025, "mes": 5, "dia": 29, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 5, "dia": 28, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 49.71, "valorLiquido": 38.37}, {"ano": 2025, "mes": 5, "dia": 27, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 5, "dia": 27, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 5, "dia": 27, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 5, "dia": 20, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 53.96, "valorLiquido": 38.37}, {"ano": 2025, "mes": 5, "dia": 18, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 5, "dia": 14, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 5, "dia": 12, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 5, "dia": 7, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 7.9, "valorLiquido": 7.12}, {"ano": 2025, "mes": 4, "dia": 15, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 4, "dia": 14, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 4, "dia": 11, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 48.88, "valorLiquido": 38.37}, {"ano": 2025, "mes": 4, "dia": 6, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 4, "dia": 4, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 3, "dia": 29, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 3, "dia": 20, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 3, "dia": 20, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 3, "dia": 19, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 3, "dia": 19, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 3, "dia": 18, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 3, "dia": 17, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 3, "dia": 17, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 52.61, "valorLiquido": 38.37}, {"ano": 2025, "mes": 3, "dia": 17, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 3, "dia": 17, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 3, "dia": 17, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 46.92, "valorLiquido": 38.37}, {"ano": 2025, "mes": 3, "dia": 17, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 3, "dia": 17, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 3, "dia": 17, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 3, "dia": 17, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 3, "dia": 17, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 3, "dia": 15, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 3, "dia": 15, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 44.9, "valorLiquido": 38.37}, {"ano": 2025, "mes": 3, "dia": 15, "produto": "NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio", "cupom": "", "valor": 46.92, "valorLiquido": 38.37}, {"ano": 2024, "mes": 11, "dia": 9, "produto": "Cronograma | Acadêmico Bolsista", "cupom": "", "valor": 53.69, "valorLiquido": 42.92}, {"ano": 2024, "mes": 11, "dia": 8, "produto": "Intensivão | Acadêmico Bolsista", "cupom": "", "valor": 149.9, "valorLiquido": 133.93}, {"ano": 2024, "mes": 11, "dia": 4, "produto": "Intensivão | Acadêmico Bolsista", "cupom": "", "valor": 149.9, "valorLiquido": 133.93}, {"ano": 2024, "mes": 10, "dia": 30, "produto": "Intensivão | Acadêmico Bolsista", "cupom": "", "valor": 149.9, "valorLiquido": 133.93}];
-const NOMES_MES = ["", "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+// ---- raw data: [date(YYYY-MM-DD), year, month, produto, pagamento, total] ----
+const RAW = [["2026-12-21",2026,12,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-12-21",2026,12,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-12-18",2026,12,"Estruturação de Currículo","mastercard",300.0],["2026-12-18",2026,12,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-12-17",2026,12,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-12-15",2026,12,"Meu Primeiro Currículo de Enfermagem","mastercard",50.42],["2026-12-15",2026,12,"Meu Primeiro Currículo de Enfermagem","mastercard",47.9],["2026-12-15",2026,12,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-12-14",2026,12,"Meu Primeiro Currículo de Enfermagem","mastercard",50.42],["2026-12-13",2026,12,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-12-13",2026,12,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-12-12",2026,12,"Imersão: Rota do Primeiro Emprego na Enfermagem","pix",19.0],["2026-12-12",2026,12,"Imersão: Rota do Primeiro Emprego na Enfermagem","mastercard",20.0],["2026-12-11",2026,12,"Imersão: Rota do Primeiro Emprego na Enfermagem","mastercard",19.0],["2026-12-11",2026,12,"Imersão: Rota do Primeiro Emprego na Enfermagem","pix",19.0],["2026-12-11",2026,12,"Imersão: Rota do Primeiro Emprego na Enfermagem","pix",19.0],["2026-12-11",2026,12,"Imersão: Rota do Primeiro Emprego na Enfermagem","pix",19.0],["2026-12-11",2026,12,"Imersão: Rota do Primeiro Emprego na Enfermagem","pix",19.0],["2026-12-10",2026,12,"Estruturação de Currículo","mastercard",222.76],["2026-12-10",2026,12,"Estruturação de Currículo","mastercard",208.32],["2026-12-09",2026,12,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-12-09",2026,12,"Meu Primeiro Currículo de Enfermagem","mastercard",53.03],["2026-12-07",2026,12,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-12-07",2026,12,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-12-06",2026,12,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-12-06",2026,12,"Meu Primeiro Currículo de Enfermagem","mastercard",58.5],["2026-12-04",2026,12,"Imersão: Rota do Primeiro Emprego na Enfermagem","pix",19.0],["2026-12-04",2026,12,"Estruturação de Currículo","mastercard",197.9],["2026-12-04",2026,12,"Imersão: Rota do Primeiro Emprego na Enfermagem","pix",19.0],["2026-12-04",2026,12,"Estruturação de Currículo com Acompanhamento","mastercard",197.9],["2026-12-04",2026,12,"Imersão: Rota do Primeiro Emprego na Enfermagem","pix",19.0],["2026-12-03",2026,12,"Imersão: Rota do Primeiro Emprego na Enfermagem","pix",19.0],["2026-12-03",2026,12,"Imersão: Rota do Primeiro Emprego na Enfermagem","pix",19.0],["2026-12-03",2026,12,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-12-03",2026,12,"Estruturação de Currículo com Acompanhamento","pix",197.9],["2026-12-02",2026,12,"Estruturação de Currículo com Acompanhamento","pix",197.9],["2026-12-01",2026,12,"Meu Primeiro Currículo de Enfermagem","mastercard",51.28],["2026-11-30",2026,11,"Meu Primeiro Currículo de Enfermagem","visa",47.9],["2026-11-30",2026,11,"Meu Primeiro Currículo de Enfermagem","mastercard",47.9],["2026-11-29",2026,11,"Meu Primeiro Currículo de Enfermagem","mastercard",47.9],["2026-11-27",2026,11,"Meu Primeiro Currículo de Enfermagem","mastercard",50.42],["2026-11-27",2026,11,"Meu Primeiro Currículo de Enfermagem","visa",52.15],["2026-11-26",2026,11,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-11-26",2026,11,"Meu Primeiro Currículo de Enfermagem","mastercard",54.82],["2026-11-26",2026,11,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-11-25",2026,11,"Meu Primeiro Currículo de Enfermagem","visa",47.9],["2026-11-24",2026,11,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-11-24",2026,11,"Imersão: Rota do Primeiro Emprego na Enfermagem","pix",19.0],["2026-11-23",2026,11,"Imersão: Rota do Primeiro Emprego na Enfermagem","pix",19.0],["2026-11-23",2026,11,"Imersão: Rota do Primeiro Emprego na Enfermagem","pix",19.0],["2026-11-22",2026,11,"Imersão: Rota do Primeiro Emprego na Enfermagem","pix",19.0],["2026-11-22",2026,11,"Imersão: Rota do Primeiro Emprego na Enfermagem","pix",19.0],["2026-11-22",2026,11,"Imersão: Rota do Primeiro Emprego na Enfermagem","pix",19.0],["2026-11-22",2026,11,"Imersão: Rota do Primeiro Emprego na Enfermagem","pix",19.0],["2026-11-22",2026,11,"Imersão: Rota do Primeiro Emprego na Enfermagem","pix",19.0],["2026-11-22",2026,11,"Imersão: Rota do Primeiro Emprego na Enfermagem","pix",19.0],["2026-11-22",2026,11,"Imersão: Rota do Primeiro Emprego na Enfermagem","pix",19.0],["2026-11-22",2026,11,"Imersão: Rota do Primeiro Emprego na Enfermagem","mastercard",19.0],["2026-11-21",2026,11,"Imersão: Rota do Primeiro Emprego na Enfermagem","pix",19.0],["2026-11-20",2026,11,"Estruturação de Currículo","mastercard",211.87],["2026-11-20",2026,11,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-11-18",2026,11,"Estruturação de Currículo","pix",197.9],["2026-11-18",2026,11,"Meu Primeiro Currículo de Enfermagem","visa",47.9],["2026-11-18",2026,11,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-11-18",2026,11,"Meu Primeiro Currículo de Enfermagem","mastercard",58.5],["2026-11-17",2026,11,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-11-17",2026,11,"Estruturação de Currículo","pix",197.9],["2026-11-16",2026,11,"Estruturação de Currículo","visa",208.32],["2026-11-15",2026,11,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-11-15",2026,11,"Meu Primeiro Currículo de Enfermagem","elo",47.9],["2026-11-13",2026,11,"Estruturação de Currículo com Acompanhamento","pix",197.9],["2026-11-10",2026,11,"Estruturação de Currículo","visa",97.9],["2026-11-10",2026,11,"Meu Primeiro Currículo de Enfermagem","mastercard",50.42],["2026-11-09",2026,11,"Estruturação de Currículo","mastercard",97.9],["2026-11-05",2026,11,"Meu Primeiro Currículo de Enfermagem","mastercard",47.9],["2026-11-05",2026,11,"Meu Primeiro Currículo de Enfermagem","visa",51.28],["2026-11-04",2026,11,"Meu Primeiro Currículo de Enfermagem","visa",47.9],["2026-11-03",2026,11,"Meu Primeiro Currículo de Enfermagem","mastercard",57.57],["2026-11-03",2026,11,"Meu Primeiro Currículo de Enfermagem","mastercard",50.42],["2026-11-02",2026,11,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-10-21",2026,10,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-10-19",2026,10,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-10-19",2026,10,"Estruturação de Currículo","pix",97.9],["2026-10-16",2026,10,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-10-16",2026,10,"Estruturação de Currículo","mastercard",104.81],["2026-10-16",2026,10,"Estruturação de Currículo","pix",97.9],["2026-10-15",2026,10,"Estruturação de Currículo","pix",97.9],["2026-10-15",2026,10,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-10-15",2026,10,"Meu Primeiro Currículo de Enfermagem","mastercard",47.9],["2026-10-13",2026,10,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-10-09",2026,10,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-10-07",2026,10,"Meu Primeiro Currículo de Enfermagem","pix",47.9],["2026-10-07",2026,10,"Meu Primeiro Currículo de Enfermagem","mastercard",51.28],["2026-09-30",2026,9,"Rota Academy","mastercard",174.09],["2026-09-30",2026,9,"Rota Academy","mastercard",159.9],["2026-09-29",2026,9,"Rota Academy","mastercard",192.17],["2026-09-28",2026,9,"Estruturação de Currículo","pix",97.9],["2026-09-28",2026,9,"Estruturação de Currículo","mastercard",97.9],["2026-09-23",2026,9,"Estruturação de Currículo","pix",97.9],["2026-09-23",2026,9,"Rota Academy","mastercard",174.09],["2026-09-23",2026,9,"Rota Academy","visa",174.09],["2026-09-23",2026,9,"Rota Academy","elo",171.19],["2026-09-22",2026,9,"Rota Academy","mastercard",179.99],["2026-09-22",2026,9,"Rota Academy","mastercard",179.99],["2026-09-22",2026,9,"Rota Academy","mastercard",168.32],["2026-09-22",2026,9,"Rota Academy","mastercard",171.19],["2026-09-21",2026,9,"Rota Academy","mastercard",198.45],["2026-09-21",2026,9,"Rota Academy","pix",159.9],["2026-09-21",2026,9,"Rota Academy","pix",159.9],["2026-09-04",2026,9,"Estruturação de Currículo","pix",97.9],["2026-09-02",2026,9,"Estruturação de Currículo","pix",97.9],["2026-09-01",2026,9,"Estruturação de Currículo","pix",97.9],["2026-09-01",2026,9,"Estruturação de Currículo","pix",97.9],["2026-08-25",2026,8,"Estruturação de Currículo","pix",97.9],["2026-08-21",2026,8,"Documentação Residência","mastercard",215.46],["2026-08-19",2026,8,"Estruturação de Currículo","mastercard",104.81],["2026-08-14",2026,8,"Estruturação de Currículo","pix",97.9],["2026-08-11",2026,8,"Combo Estruturação de Currículo + Ebook Método","pix",135.8],["2026-08-10",2026,8,"Documentação Residência","pix",197.9],["2026-08-04",2026,8,"Meu Primeiro Currículo de Enfermagem","pix",37.9],["2026-08-02",2026,8,"Meu Primeiro Currículo de Enfermagem","mastercard",42.66],["2026-08-01",2026,8,"Estruturação de Currículo","pix",97.9],["2026-07-28",2026,7,"Estruturação de Currículo","mastercard",103.05],["2026-07-21",2026,7,"Estruturação de Currículo","pix",97.9],["2026-07-21",2026,7,"Estruturação de Currículo","mastercard",121.5],["2026-07-16",2026,7,"Estruturação de Currículo","pix",97.9],["2026-07-15",2026,7,"Estruturação de Currículo","mastercard",97.9],["2026-07-15",2026,7,"Meu Primeiro Currículo de Enfermagem","mastercard",47.9],["2026-07-14",2026,7,"Estruturação de Currículo","pix",97.9],["2026-07-14",2026,7,"Atualização para Alunos | Currículo de Impacto","mastercard",47.18],["2026-07-12",2026,7,"Estruturação de Currículo","mastercard",97.9],["2026-07-08",2026,7,"Estruturação de Currículo","pix",97.9],["2026-07-02",2026,7,"Estruturação de Currículo","pix",97.9],["2026-06-30",2026,6,"Meu Primeiro Currículo de Enfermagem","mastercard",52.15],["2026-06-29",2026,6,"Estruturação de Currículo","visa",106.59],["2026-06-26",2026,6,"Estruturação de Currículo","pix",97.9],["2026-06-14",2026,6,"Plataforma Mentorei","pix",29.9],["2026-06-14",2026,6,"Estruturação de Currículo","pix",97.9],["2026-06-14",2026,6,"Currículo de Impacto | Taxa de urgência","pix",137.37],["2026-06-09",2026,6,"Estruturação de Currículo","pix",97.9],["2026-06-05",2026,6,"Estruturação de Currículo","mastercard",103.05],["2026-06-05",2026,6,"Estruturação de Currículo","pix",97.9],["2026-05-14",2026,5,"Estruturação de Currículo","pix",97.9],["2026-05-12",2026,5,"Estruturação de Currículo","pix",97.9],["2026-05-12",2026,5,"Currículo de Impacto | @enfmarivonheld","pix",197.9],["2026-05-12",2026,5,"Estruturação de Currículo","mastercard",97.9],["2026-05-11",2026,5,"Currículo de Impacto | @enfmarivonheld","pix",197.9],["2026-05-07",2026,5,"Estruturação de Currículo","mastercard",103.05],["2026-04-26",2026,4,"Currículo de Impacto | @enfmarivonheld","mastercard",197.9],["2026-04-24",2026,4,"Estruturação de Currículo","mastercard",109.9],["2026-04-16",2026,4,"Currículo de Impacto | @enfmarivonheld","pix",197.9],["2026-04-14",2026,4,"Currículo de Impacto | @enfmarivonheld","mastercard",208.32],["2026-03-20",2026,3,"Currículo de Impacto | @enfmarivonheld","visa",163.2],["2026-03-17",2026,3,"Currículo de Impacto | @enfmarivonheld","mastercard",157.79],["2026-03-17",2026,3,"Currículo de Impacto | @enfmarivonheld","mastercard",160.48],["2026-03-16",2026,3,"Currículo de Impacto | @enfmarivonheld","visa",174.38],["2026-03-13",2026,3,"Currículo de Impacto | @enfmarivonheld","visa",165.95],["2026-03-13",2026,3,"Currículo de Impacto | @enfmarivonheld","pix",149.9],["2026-03-10",2026,3,"Currículo de Impacto | @enfmarivonheld","pix",149.9],["2026-03-10",2026,3,"Currículo de Impacto | @enfmarivonheld","mastercard",186.04],["2026-03-09",2026,3,"Currículo de Impacto | @enfmarivonheld","pix",149.9],["2026-02-28",2026,2,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2026-02-25",2026,2,"Currículo de Impacto | Taxa de urgência","pix",137.37],["2026-02-20",2026,2,"Currículo de Impacto | @enfmarivonheld","mastercard",115.69],["2026-02-19",2026,2,"Currículo de Impacto | @enfmarivonheld","mastercard",115.69],["2026-02-18",2026,2,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2026-02-13",2026,2,"Currículo de Impacto | @enfmarivonheld","mastercard",115.69],["2026-02-10",2026,2,"Currículo de Impacto | @enfmarivonheld","visa",109.9],["2026-02-10",2026,2,"Currículo de Impacto | @enfmarivonheld","mastercard",119.65],["2026-02-09",2026,2,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2026-02-09",2026,2,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2026-02-09",2026,2,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2026-02-09",2026,2,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2026-02-07",2026,2,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2026-02-06",2026,2,"Currículo de Impacto | @enfmarivonheld","mastercard",119.65],["2026-02-05",2026,2,"Combo | LinkedIn + Currículo de Impacto","mastercard",364.88],["2026-02-05",2026,2,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2026-02-04",2026,2,"Currículo de Impacto | @enfmarivonheld","visa",117.66],["2026-02-04",2026,2,"Currículo de Impacto | @enfmarivonheld","mastercard",115.69],["2026-02-04",2026,2,"Currículo de Impacto | @enfmarivonheld","mastercard",119.65],["2026-02-04",2026,2,"Currículo de Impacto | @enfmarivonheld","mastercard",109.9],["2026-02-03",2026,2,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2026-02-03",2026,2,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2026-02-02",2026,2,"Currículo de Impacto | @enfmarivonheld","mastercard",115.69],["2026-01-31",2026,1,"Currículo de Impacto | @enfmarivonheld","mastercard",136.39],["2026-01-30",2026,1,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2026-01-30",2026,1,"Currículo de Impacto | @enfmarivonheld","mastercard",109.9],["2026-01-29",2026,1,"Currículo de Impacto | @enfmarivonheld","mastercard",117.66],["2026-01-29",2026,1,"Currículo de Impacto | @enfmarivonheld","mastercard",109.9],["2026-01-29",2026,1,"Currículo de Impacto | @enfmarivonheld","mastercard",115.69],["2026-01-28",2026,1,"Currículo de Impacto | @enfmarivonheld","mastercard",136.39],["2026-01-27",2026,1,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2026-01-26",2026,1,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2026-01-26",2026,1,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2026-01-23",2026,1,"Currículo de Impacto | @enfmarivonheld","mastercard",117.66],["2026-01-23",2026,1,"Currículo de Impacto | @enfmarivonheld","mastercard",115.94],["2026-01-23",2026,1,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2026-01-23",2026,1,"Currículo de Impacto | @enfmarivonheld","mastercard",115.69],["2026-01-15",2026,1,"Currículo de Impacto | Taxa de urgência","visa",147.07],["2026-01-15",2026,1,"Consultoria | LinkedIn","pix",297.9],["2026-01-13",2026,1,"Atualização Lattes | (28 cert.) + Currículo de Impacto","pix",378.7],["2026-01-13",2026,1,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2026-01-09",2026,1,"Currículo de Impacto | @enfmarivonheld","mastercard",109.9],["2026-01-08",2026,1,"Currículo de Impacto | Taxa de urgência","pix",137.37],["2026-01-08",2026,1,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2026-01-06",2026,1,"Currículo de Impacto | @enfmarivonheld","pix",87.92],["2026-01-06",2026,1,"Currículo de Impacto | @enfmarivonheld","mastercard",87.92],["2026-01-06",2026,1,"Currículo de Impacto | @enfmarivonheld","pix",87.92],["2026-01-05",2026,1,"Currículo de Impacto | @enfmarivonheld","visa",115.69],["2026-01-05",2026,1,"Atualização Lattes | Quantidade Personalizada (26 certificados)","pix",229.9],["2026-01-05",2026,1,"Currículo de Impacto | @enfmarivonheld","mastercard",117.66],["2026-01-03",2026,1,"Acompanhamento + Job Hunting | Carreira de Impacto","pix",397.9],["2026-01-03",2026,1,"Currículo de Impacto | @enfmarivonheld","mastercard",136.39],["2026-01-03",2026,1,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2026-01-01",2026,1,"Currículo de Impacto | Taxa de urgência","mastercard",144.6],["2025-12-29",2025,12,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2025-12-29",2025,12,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2025-12-28",2025,12,"Currículo de Impacto | @enfmarivonheld","visa",117.66],["2025-12-28",2025,12,"Currículo de Impacto | Taxa de urgência","pix",137.37],["2025-12-24",2025,12,"Currículo de Impacto | @enfmarivonheld","pix",87.92],["2025-12-24",2025,12,"Atualização Lattes | Até 15 certificados","pix",179.8],["2025-12-22",2025,12,"Currículo de Impacto | @enfmarivonheld","pix",87.92],["2025-12-19",2025,12,"Currículo de Impacto | @enfmarivonheld","mastercard",109.9],["2025-12-18",2025,12,"Currículo de Impacto | @enfmarivonheld","pix",87.92],["2025-12-17",2025,12,"Reestruturação | LinkedIn","pix",297.9],["2025-12-17",2025,12,"Currículo de Impacto | @enfmarivonheld","mastercard",92.55],["2025-12-17",2025,12,"Currículo de Impacto | @enfmarivonheld","mastercard",97.34],["2025-12-17",2025,12,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2025-12-17",2025,12,"Currículo de Impacto | @enfmarivonheld","visa",87.92],["2025-12-17",2025,12,"Currículo de Impacto | @enfmarivonheld","mastercard",92.55],["2025-12-16",2025,12,"Currículo de Impacto | @enfmarivonheld","mastercard",97.34],["2025-12-15",2025,12,"Currículo de Impacto | @enfmarivonheld","mastercard",109.12],["2025-12-14",2025,12,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2025-12-12",2025,12,"Currículo de Impacto | @enfmarivonheld","mastercard",117.66],["2025-12-11",2025,12,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2025-12-07",2025,12,"Currículo de Impacto | Taxa de urgência","mastercard",170.49],["2025-12-05",2025,12,"Currículo de Impacto | @enfmarivonheld","mastercard",117.66],["2025-12-04",2025,12,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","mastercard",71.47],["2025-12-01",2025,12,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2025-11-30",2025,11,"Imersão: Aplicando para vagas na Enfermagem de forma ESTRATÉGICA","pix",57.9],["2025-11-26",2025,11,"Currículo de Impacto | Taxa de urgência","pix",137.37],["2025-11-26",2025,11,"Currículo de Impacto | @enfmarivonheld","mastercard",115.69],["2025-11-25",2025,11,"Imersão: Aplicando para vagas na Enfermagem de forma ESTRATÉGICA","pix",57.9],["2025-11-24",2025,11,"Currículo de Impacto | @enfmarivonheld","mastercard",109.9],["2025-11-23",2025,11,"Currículo de Impacto | @enfmarivonheld","mastercard",134.23],["2025-11-20",2025,11,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2025-11-17",2025,11,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2025-11-15",2025,11,"Imersão: Aplicando para vagas na Enfermagem de forma ESTRATÉGICA","mastercard",71.86],["2025-11-15",2025,11,"Imersão: Aplicando para vagas na Enfermagem de forma ESTRATÉGICA","pix",57.9],["2025-11-11",2025,11,"Currículo de Impacto | @enfmarivonheld","visa",117.66],["2025-11-09",2025,11,"Currículo de Impacto | @enfmarivonheld","pix",109.9],["2025-11-09",2025,11,"Imersão: Aplicando para vagas na Enfermagem de forma ESTRATÉGICA","pix",57.9],["2025-10-13",2025,10,"Currículo de Impacto | @enfmarivonheld","pix",87.0],["2025-10-09",2025,10,"Currículo de Impacto | @enfmarivonheld","visa",104.56],["2025-10-08",2025,10,"Currículo de Impacto | @enfmarivonheld","visa",91.58],["2025-10-05",2025,10,"Currículo de Impacto | @enfmarivonheld","mastercard",91.58],["2025-09-28",2025,9,"Currículo de Impacto | @enfmarivonheld","mastercard",87.0],["2025-09-25",2025,9,"Currículo de Impacto | @enfmarivonheld","pix",87.0],["2025-09-12",2025,9,"Currículo de Impacto | @enfmarivonheld","pix",87.0],["2025-09-08",2025,9,"Currículo de Impacto | @enfmarivonheld","mastercard",96.32],["2025-09-05",2025,9,"Currículo de Impacto | @enfmarivonheld","pix",87.0],["2025-09-05",2025,9,"Currículo de Impacto | @enfmarivonheld","pix",87.0],["2025-09-05",2025,9,"Currículo de Impacto | @enfmarivonheld","pix",87.0],["2025-09-04",2025,9,"Currículo de Impacto | @enfmarivonheld","pix",87.0],["2025-09-03",2025,9,"Currículo de Impacto | @enfmarivonheld","pix",87.0],["2025-07-30",2025,7,"Planilha de Estudos | @enfmarivonheld","mastercard",67.05],["2025-05-29",2025,5,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","pix",44.9],["2025-05-28",2025,5,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","mastercard",49.71],["2025-05-27",2025,5,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","mastercard",44.9],["2025-05-27",2025,5,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","visa",44.9],["2025-05-27",2025,5,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","visa",44.9],["2025-05-20",2025,5,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","mastercard",53.96],["2025-05-18",2025,5,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","pix",44.9],["2025-05-14",2025,5,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","pix",44.9],["2025-05-12",2025,5,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","pix",44.9],["2025-05-07",2025,5,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","visa",7.9],["2025-04-15",2025,4,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","mastercard",44.9],["2025-04-14",2025,4,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","visa",44.9],["2025-04-11",2025,4,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","mastercard",48.88],["2025-04-06",2025,4,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","mastercard",44.9],["2025-04-04",2025,4,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","mastercard",44.9],["2025-03-29",2025,3,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","pix",44.9],["2025-03-20",2025,3,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","elo",44.9],["2025-03-20",2025,3,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","pix",44.9],["2025-03-19",2025,3,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","pix",44.9],["2025-03-19",2025,3,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","mastercard",44.9],["2025-03-18",2025,3,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","pix",44.9],["2025-03-17",2025,3,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","pix",44.9],["2025-03-17",2025,3,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","mastercard",52.61],["2025-03-17",2025,3,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","visa",44.9],["2025-03-17",2025,3,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","pix",44.9],["2025-03-17",2025,3,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","mastercard",46.92],["2025-03-17",2025,3,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","pix",44.9],["2025-03-17",2025,3,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","boleto",44.9],["2025-03-17",2025,3,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","visa",44.9],["2025-03-17",2025,3,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","pix",44.9],["2025-03-17",2025,3,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","pix",44.9],["2025-03-15",2025,3,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","mastercard",44.9],["2025-03-15",2025,3,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","pix",44.9],["2025-03-15",2025,3,"NursedIn: Estruturando seu LinkedIn e encontrando vagas além do óbvio","visa",46.92],["2024-11-09",2024,11,"Cronograma | Acadêmico Bolsista","mastercard",53.69],["2024-11-08",2024,11,"Intensivão | Acadêmico Bolsista","mastercard",149.9],["2024-11-04",2024,11,"Intensivão | Acadêmico Bolsista","pix",149.9],["2024-10-30",2024,10,"Intensivão | Acadêmico Bolsista","pix",149.9]];
 
-function fmtBRL(v){
-  return v.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+const MESES = ['','Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const MESES_FULL = ['','Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const PAY_LABEL = { pix:'Pix', mastercard:'Mastercard', visa:'Visa', elo:'Elo', boleto:'Boleto', hipercard:'Hipercard', amex:'Amex' };
+const PAY_COLOR_ORDER = ['pix','mastercard','visa','elo','boleto','hipercard','amex'];
+const PAY_COLORS = { pix:'var(--series-1)', mastercard:'var(--series-2)', visa:'var(--series-3)', elo:'var(--series-4)', boleto:'var(--series-5)', hipercard:'#008a17', amex:'#6a4ce2' };
+
+const fmtBRL = (v) => v.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+const fmtNum = (v) => v.toLocaleString('pt-BR');
+
+function populateFilters(){
+  const years = [...new Set(RAW.map(r=>r[1]))].sort((a,b)=>b-a);
+  const fYear = document.getElementById('fYear');
+  fYear.innerHTML = '<option value="">Todos os anos</option>' + years.map(y=>`<option value="${y}">${y}</option>`).join('');
+
+  const fMonth = document.getElementById('fMonth');
+  fMonth.innerHTML = '<option value="">Todos os meses</option>' + [1,2,3,4,5,6,7,8,9,10,11,12].map(m=>`<option value="${m}">${MESES_FULL[m]}</option>`).join('');
+
+  const payments = [...new Set(RAW.map(r=>r[4]))];
+  payments.sort((a,b)=> PAY_COLOR_ORDER.indexOf(a) - PAY_COLOR_ORDER.indexOf(b));
+  const fPay = document.getElementById('fPay');
+  fPay.innerHTML = '<option value="">Todas as formas</option>' + payments.map(p=>`<option value="${p}">${PAY_LABEL[p]||p}</option>`).join('');
+
+  const dates = RAW.map(r=>r[0]).sort();
+  document.getElementById('rangeInfo').textContent = `Período dos dados: ${dates[0].split('-').reverse().join('/')} a ${dates[dates.length-1].split('-').reverse().join('/')}`;
 }
 
-const selAno = document.getElementById('f-ano');
-const selMes = document.getElementById('f-mes');
-const selProduto = document.getElementById('f-produto');
-
-const anos = [...new Set(VENDAS.map(v=>v.ano))].sort((a,b)=>b-a);
-anos.forEach(a=>{
-  const o = document.createElement('option'); o.value=a; o.textContent=a; selAno.appendChild(o);
-});
-
-for(let m=1;m<=12;m++){
-  const o = document.createElement('option'); o.value=m; o.textContent=NOMES_MES[m]; selMes.appendChild(o);
+function getFiltered(){
+  const y = document.getElementById('fYear').value;
+  const m = document.getElementById('fMonth').value;
+  const p = document.getElementById('fPay').value;
+  return RAW.filter(r =>
+    (!y || String(r[1])===y) &&
+    (!m || String(r[2])===m) &&
+    (!p || r[4]===p)
+  );
 }
-
-const produtos = [...new Set(VENDAS.map(v=>v.produto))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
-produtos.forEach(p=>{
-  const o = document.createElement('option'); o.value=p; o.textContent=p; selProduto.appendChild(o);
-});
-
-[selAno, selMes, selProduto].forEach(s=>s.addEventListener('change', ()=>{ setActiveChip(null); render(); }));
-
-function limparFiltros(){
-  selAno.value=''; selMes.value=''; selProduto.value='';
-  setActiveChip('all');
-  render();
-}
-
-function setActiveChip(range){
-  document.querySelectorAll('#quick-ranges .chip').forEach(c=>{
-    c.classList.toggle('active', c.dataset.range===range);
-  });
-}
-
-const maxAno = anos[0];
-document.querySelectorAll('#quick-ranges .chip').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    const r = btn.dataset.range;
-    selProduto.value = '';
-    if(r==='all'){
-      selAno.value=''; selMes.value='';
-    } else if(r==='mes-atual'){
-      const ultimo = VENDAS.reduce((a,v)=> (v.ano>a.ano || (v.ano===a.ano && v.mes>a.mes)) ? v : a, VENDAS[0]);
-      selAno.value = ultimo.ano; selMes.value = ultimo.mes;
-    } else if(r==='ano-atual'){
-      selAno.value = maxAno; selMes.value='';
-    } else if(r==='ultimos-3m'){
-      const ultimo = VENDAS.reduce((a,v)=> (v.ano>a.ano || (v.ano===a.ano && v.mes>a.mes)) ? v : a, VENDAS[0]);
-      selAno.value=''; selMes.value='';
-      window.__range3m = {ano:ultimo.ano, mes:ultimo.mes};
-    }
-    if(r!=='ultimos-3m') window.__range3m = null;
-    setActiveChip(r);
-    render();
-  });
-});
-
-function filtrar(){
-  return VENDAS.filter(v=>{
-    if(window.__range3m){
-      const idx = v.ano*12+v.mes;
-      const ref = window.__range3m.ano*12+window.__range3m.mes;
-      if(idx <= ref-3 || idx > ref) return false;
-    }
-    if(selAno.value && String(v.ano)!==selAno.value) return false;
-    if(selMes.value && String(v.mes)!==selMes.value) return false;
-    if(selProduto.value && v.produto!==selProduto.value) return false;
-    return true;
-  });
-}
-
-let chartValorPeriodo, chartQtdePeriodo, chartTop10Qtde, chartTop10Valor;
-
-const COR_TEAL = '#0d9488';
-const COR_TEAL_SOFT = '#99d8d3';
-const COR_BLUE = '#2563eb';
-const COR_BLUE_SOFT = '#bfdbfe';
 
 function render(){
-  const dados = filtrar();
-
-  const qtde = dados.length;
-  const total = dados.reduce((a,v)=>a+v.valor,0);
-  const liquido = dados.reduce((a,v)=>a+v.valorLiquido,0);
-  const ticket = qtde? total/qtde : 0;
-  const produtosDistintos = new Set(dados.map(v=>v.produto)).size;
-
-  document.getElementById('kpi-qtde').textContent = qtde.toLocaleString('pt-BR');
-  document.getElementById('kpi-total').textContent = fmtBRL(total);
-  document.getElementById('kpi-ticket').textContent = fmtBRL(ticket);
-  document.getElementById('kpi-liquido').textContent = fmtBRL(liquido);
-  document.getElementById('kpi-produtos').textContent = produtosDistintos.toLocaleString('pt-BR');
-
-  const porProduto = {};
-  dados.forEach(v=>{
-    if(!porProduto[v.produto]) porProduto[v.produto] = {qtde:0, valor:0};
-    porProduto[v.produto].qtde++;
-    porProduto[v.produto].valor += v.valor;
-  });
-  const produtosPorQtde = Object.keys(porProduto).sort((a,b)=>porProduto[b].qtde - porProduto[a].qtde);
-  const produtosPorValor = Object.keys(porProduto).sort((a,b)=>porProduto[b].valor - porProduto[a].valor);
-
-  if(produtosPorQtde.length){
-    const campeao = produtosPorQtde[0];
-    document.getElementById('kpi-campeao').textContent = campeao;
-    document.getElementById('kpi-campeao-sub').textContent = `${porProduto[campeao].qtde} vendas · ${fmtBRL(porProduto[campeao].valor)}`;
-  } else {
-    document.getElementById('kpi-campeao').textContent = '-';
-    document.getElementById('kpi-campeao-sub').textContent = '';
-  }
-
-  const porPeriodo = {};
-  dados.forEach(v=>{
-    const key = v.ano + '-' + String(v.mes).padStart(2,'0');
-    if(!porPeriodo[key]) porPeriodo[key] = {qtde:0, valor:0, ano:v.ano, mes:v.mes};
-    porPeriodo[key].qtde++;
-    porPeriodo[key].valor += v.valor;
-  });
-  const periodosOrdenados = Object.keys(porPeriodo).sort();
-  const labelsPeriodo = periodosOrdenados.map(k=>{
-    const p = porPeriodo[k];
-    return NOMES_MES[p.mes].slice(0,3) + '/' + String(p.ano).slice(2);
-  });
-
-  if(chartValorPeriodo) chartValorPeriodo.destroy();
-  chartValorPeriodo = new Chart(document.getElementById('chartValorPeriodo'), {
-    type:'bar',
-    data:{
-      labels:labelsPeriodo,
-      datasets:[{label:'Valor', data:periodosOrdenados.map(k=>porPeriodo[k].valor.toFixed(2)), backgroundColor:COR_TEAL, borderRadius:4}]
-    },
-    options:{
-      responsive:true,
-      maintainAspectRatio:true,
-      plugins:{legend:{display:false}, tooltip:{callbacks:{label:(ctx)=>fmtBRL(ctx.parsed.y)}}},
-      scales:{ y:{ ticks:{ callback:v=>'R$ '+Number(v).toLocaleString('pt-BR') } } }
-    }
-  });
-
-  if(chartQtdePeriodo) chartQtdePeriodo.destroy();
-  chartQtdePeriodo = new Chart(document.getElementById('chartQtdePeriodo'), {
-    type:'line',
-    data:{
-      labels:labelsPeriodo,
-      datasets:[{label:'Quantidade', data:periodosOrdenados.map(k=>porPeriodo[k].qtde), borderColor:COR_BLUE, backgroundColor:COR_BLUE_SOFT, fill:true, tension:.3, pointRadius:4, pointBackgroundColor:COR_BLUE}]
-    },
-    options:{
-      responsive:true,
-      maintainAspectRatio:true,
-      plugins:{legend:{display:false}},
-      scales:{ y:{ beginAtZero:true, ticks:{ precision:0 } } }
-    }
-  });
-
-  const top10Qtde = produtosPorQtde.slice(0,10);
-  if(chartTop10Qtde) chartTop10Qtde.destroy();
-  chartTop10Qtde = new Chart(document.getElementById('chartTop10Qtde'), {
-    type:'bar',
-    data:{
-      labels: top10Qtde.map(p=>p.length>26? p.slice(0,24)+'…' : p),
-      datasets:[{label:'Qtde', data: top10Qtde.map(p=>porProduto[p].qtde), backgroundColor:COR_BLUE, borderRadius:4}]
-    },
-    options:{
-      indexAxis:'y',
-      responsive:true,
-      maintainAspectRatio:true,
-      plugins:{legend:{display:false}},
-      scales:{ x:{ ticks:{ precision:0 } } }
-    }
-  });
-
-  const top10Valor = produtosPorValor.slice(0,10);
-  if(chartTop10Valor) chartTop10Valor.destroy();
-  chartTop10Valor = new Chart(document.getElementById('chartTop10Valor'), {
-    type:'bar',
-    data:{
-      labels: top10Valor.map(p=>p.length>26? p.slice(0,24)+'…' : p),
-      datasets:[{label:'Valor', data: top10Valor.map(p=>porProduto[p].valor.toFixed(2)), backgroundColor:COR_TEAL, borderRadius:4}]
-    },
-    options:{
-      indexAxis:'y',
-      responsive:true,
-      maintainAspectRatio:true,
-      plugins:{legend:{display:false}, tooltip:{callbacks:{label:(ctx)=>fmtBRL(ctx.parsed.x)}}},
-      scales:{ x:{ ticks:{ callback:v=>'R$ '+Number(v).toLocaleString('pt-BR') } } }
-    }
-  });
-
-  const tbodyProduto = document.querySelector('#tabelaProduto tbody');
-  tbodyProduto.innerHTML = '';
-  if(produtosPorValor.length===0){
-    tbodyProduto.innerHTML = '<tr><td colspan="6" class="empty-msg">Nenhuma venda encontrada para os filtros selecionados.</td></tr>';
-  } else {
-    produtosPorValor.forEach((p,i)=>{
-      const d = porProduto[p];
-      const pct = total? (d.valor/total*100) : 0;
-      const tr = document.createElement('tr');
-      if(i<3) tr.classList.add('top3');
-      tr.innerHTML = `<td class="rank">${i+1}</td><td>${p}</td><td class="num">${d.qtde}</td><td class="num">${fmtBRL(d.valor)}</td><td class="num">${fmtBRL(d.valor/d.qtde)}</td><td class="num">${pct.toFixed(1)}%</td>`;
-      tbodyProduto.appendChild(tr);
-    });
-  }
-
-  const tbodyPeriodo = document.querySelector('#tabelaPeriodo tbody');
-  tbodyPeriodo.innerHTML = '';
-  if(periodosOrdenados.length===0){
-    tbodyPeriodo.innerHTML = '<tr><td colspan="4" class="empty-msg">Nenhuma venda encontrada para os filtros selecionados.</td></tr>';
-  } else {
-    periodosOrdenados.slice().reverse().forEach(k=>{
-      const p = porPeriodo[k];
-      const label = NOMES_MES[p.mes] + '/' + p.ano;
-      const tr = document.createElement('tr');
-      tr.innerHTML = `<td>${label}</td><td class="num">${p.qtde}</td><td class="num">${fmtBRL(p.valor)}</td><td class="num">${fmtBRL(p.valor/p.qtde)}</td>`;
-      tbodyPeriodo.appendChild(tr);
-    });
-  }
+  const data = getFiltered();
+  renderKPIs(data);
+  renderTrend(data);
+  renderTop(data);
+  renderPayments(data);
 }
 
-setActiveChip('all');
+function renderKPIs(data){
+  const total = data.reduce((s,r)=>s+r[5],0);
+  const count = data.length;
+  const avg = count ? total/count : 0;
+
+  document.getElementById('kpiRevenue').textContent = fmtBRL(total);
+  document.getElementById('kpiRevenueSub').textContent = count ? `${count} venda${count>1?'s':''} no período` : 'sem vendas no período';
+  document.getElementById('kpiCount').textContent = fmtNum(count);
+  document.getElementById('kpiCountSub').textContent = 'no período filtrado';
+  document.getElementById('kpiAvg').textContent = count ? fmtBRL(avg) : '—';
+
+  const byProduct = {};
+  data.forEach(r => { byProduct[r[3]] = (byProduct[r[3]]||0) + 1; });
+  const top = Object.entries(byProduct).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('kpiTop').textContent = top ? top[0] : '—';
+  document.getElementById('kpiTopSub').textContent = top ? `${top[1]} unidades vendidas` : '';
+}
+
+function aggregateByProduct(data){
+  const map = {};
+  data.forEach(r=>{
+    const key = r[3];
+    if(!map[key]) map[key] = {produto:key, qtd:0, total:0};
+    map[key].qtd += 1;
+    map[key].total += r[5];
+  });
+  return Object.values(map).sort((a,b)=>b.total-a.total);
+}
+
+function renderTop(data){
+  const agg = aggregateByProduct(data).slice(0,10);
+  const maxVal = agg.length ? agg[0].total : 0;
+  const bars = document.getElementById('topBars');
+  const tbody = document.getElementById('topTableBody');
+  const grandTotal = data.reduce((s,r)=>s+r[5],0);
+
+  if(!agg.length){
+    bars.innerHTML = '<div class="empty">Sem dados para os filtros selecionados</div>';
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">Sem dados para os filtros selecionados</td></tr>';
+    return;
+  }
+
+  bars.innerHTML = agg.map(p => `
+    <div class="bar-row" title="${p.produto} — ${fmtBRL(p.total)} (${p.qtd} vendas)">
+      <div class="name">${p.produto}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${maxVal? (p.total/maxVal*100):0}%"></div></div>
+      <div class="val">${fmtBRL(p.total)}</div>
+    </div>
+  `).join('');
+
+  tbody.innerHTML = agg.map((p,i) => `
+    <tr>
+      <td class="rank">${i+1}</td>
+      <td>${p.produto}</td>
+      <td class="num">${fmtNum(p.qtd)}</td>
+      <td class="num">${fmtBRL(p.total)}</td>
+      <td class="num">${fmtBRL(p.total/p.qtd)}</td>
+      <td class="num">${grandTotal? (p.total/grandTotal*100).toFixed(1):'0.0'}%</td>
+    </tr>
+  `).join('');
+}
+
+function renderPayments(data){
+  const map = {};
+  data.forEach(r=>{
+    const key = r[4];
+    if(!map[key]) map[key] = {pay:key, qtd:0, total:0};
+    map[key].qtd += 1;
+    map[key].total += r[5];
+  });
+  const total = data.reduce((s,r)=>s+r[5],0);
+  const arr = Object.values(map).sort((a,b)=> PAY_COLOR_ORDER.indexOf(a.pay) - PAY_COLOR_ORDER.indexOf(b.pay));
+  const legend = document.getElementById('payLegend');
+
+  if(!arr.length){
+    legend.innerHTML = '<div class="empty">Sem dados para os filtros selecionados</div>';
+    return;
+  }
+
+  legend.innerHTML = arr.map(p => `
+    <div class="pay-row">
+      <div class="pay-item">
+        <div class="pay-dot" style="background:${PAY_COLORS[p.pay]||'#999'}"></div>
+        <div class="pname">${PAY_LABEL[p.pay]||p.pay} <span style="color:var(--text-secondary);font-weight:400;">(${p.qtd})</span></div>
+        <div class="pval">${fmtBRL(p.total)}</div>
+        <div class="ppct">${total? (p.total/total*100).toFixed(1):'0.0'}%</div>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${total?(p.total/total*100):0}%; background:${PAY_COLORS[p.pay]||'#999'}"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function monthKey(y,m){ return `${y}-${String(m).padStart(2,'0')}`; }
+
+function renderTrend(data){
+  const svg = document.getElementById('trendChart');
+  const tooltip = document.getElementById('trendTooltip');
+  const W = svg.clientWidth || 900, H = 230;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = '';
+
+  if(!data.length){
+    svg.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#666" font-size="13">Sem dados para os filtros selecionados</text>`;
+    return;
+  }
+
+  // group by month across the filtered range, sorted chronologically
+  const map = {};
+  data.forEach(r=>{
+    const key = monthKey(r[1], r[2]);
+    if(!map[key]) map[key] = {y:r[1], m:r[2], total:0, qtd:0};
+    map[key].total += r[5];
+    map[key].qtd += 1;
+  });
+  const months = Object.values(map).sort((a,b)=> (a.y-b.y) || (a.m-b.m));
+
+  const padL = 56, padR = 16, padT = 14, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const maxVal = Math.max(...months.map(m=>m.total), 1);
+  const n = months.length;
+  const slot = plotW / n;
+  const barW = Math.min(44, slot * 0.55);
+
+  const niceMax = (() => {
+    const magnitude = Math.pow(10, Math.floor(Math.log10(maxVal||1)));
+    const steps = [1,2,2.5,5,10];
+    for(const s of steps){ if(maxVal <= s*magnitude) return s*magnitude; }
+    return maxVal*1.1;
+  })();
+
+  let gridHtml = '';
+  const ticks = 4;
+  for(let i=0;i<=ticks;i++){
+    const val = niceMax * i/ticks;
+    const y = padT + plotH - (val/niceMax)*plotH;
+    gridHtml += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--grid)" stroke-width="1"/>`;
+    gridHtml += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--text-secondary)">${val>=1000? (val/1000).toFixed(val%1000===0?0:1)+'k' : Math.round(val)}</text>`;
+  }
+
+  let barsHtml = '';
+  let labelsHtml = '';
+  months.forEach((m,i) => {
+    const x = padL + i*slot + (slot-barW)/2;
+    const h = (m.total/niceMax)*plotH;
+    const y = padT + plotH - h;
+    barsHtml += `<rect data-i="${i}" x="${x}" y="${y}" width="${barW}" height="${Math.max(h,1)}" rx="3" fill="var(--series-1)" style="cursor:pointer"/>`;
+    labelsHtml += `<text x="${x+barW/2}" y="${H-padB+18}" text-anchor="middle" font-size="11" fill="var(--text-secondary)">${MESES[m.m]}/${String(m.y).slice(2)}</text>`;
+  });
+
+  svg.innerHTML = `
+    ${gridHtml}
+    <line x1="${padL}" y1="${padT+plotH}" x2="${W-padR}" y2="${padT+plotH}" stroke="var(--baseline)" stroke-width="1"/>
+    ${barsHtml}
+    ${labelsHtml}
+  `;
+
+  svg.querySelectorAll('rect').forEach((rect, i) => {
+    const m = months[i];
+    rect.addEventListener('mouseenter', (e) => {
+      tooltip.style.display = 'block';
+      tooltip.innerHTML = `<b>${MESES_FULL[m.m]} ${m.y}</b><br>${fmtBRL(m.total)} · ${m.qtd} venda${m.qtd>1?'s':''}`;
+      rect.setAttribute('fill', 'var(--seq-550)');
+    });
+    rect.addEventListener('mousemove', (e) => {
+      const rectBox = svg.getBoundingClientRect();
+      tooltip.style.left = (e.clientX - rectBox.left) + 'px';
+      tooltip.style.top = (e.clientY - rectBox.top - 10) + 'px';
+    });
+    rect.addEventListener('mouseleave', () => {
+      tooltip.style.display = 'none';
+      rect.setAttribute('fill', 'var(--series-1)');
+    });
+  });
+}
+
+document.getElementById('fYear').addEventListener('change', render);
+document.getElementById('fMonth').addEventListener('change', render);
+document.getElementById('fPay').addEventListener('change', render);
+document.getElementById('resetBtn').addEventListener('click', () => {
+  document.getElementById('fYear').value='';
+  document.getElementById('fMonth').value='';
+  document.getElementById('fPay').value='';
+  render();
+});
+window.addEventListener('resize', () => render());
+
+populateFilters();
 render();
 </script>
 </body>
