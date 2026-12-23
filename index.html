@@ -33,24 +33,31 @@
   .wrap { max-width: 1280px; margin: 0 auto; padding: 28px 24px 60px; }
 
   header.top { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:22px; }
-  header.top h1 { font-size: 22px; font-weight: 700; margin: 0 0 4px; }
-  header.top p { margin:0; color: var(--text-secondary); font-size: 13px; }
-  .updated { font-size:12px; color: var(--text-secondary); text-align:right; }
+  header.top h1 { font-size: 22px; font-weight: 700; margin: 0; }
 
   .filters {
-    display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+    display:flex; flex-direction:column; gap:14px;
     background: var(--surface-1); border:1px solid var(--border);
-    border-radius: 10px; padding: 12px 14px; margin-bottom: 20px;
+    border-radius: 10px; padding: 14px 16px; margin-bottom: 20px;
+    position: relative;
   }
-  .filters label { font-size:12px; color:var(--text-secondary); display:flex; flex-direction:column; gap:4px; font-weight:600; }
-  .filters select {
-    font-family: inherit; font-size: 13px; color: var(--text-primary);
-    padding: 7px 10px; border-radius: 7px; border: 1px solid var(--border);
-    background: var(--surface-1); min-width: 150px; cursor:pointer;
+  .filter-groups { display:flex; gap:22px; flex-wrap:wrap; align-items:flex-start; padding-right: 110px; }
+  .filter-label { font-size:11.5px; color:var(--text-secondary); font-weight:700; text-transform:uppercase; letter-spacing:.02em; margin-bottom:7px; }
+  .chip-row { display:flex; flex-wrap:wrap; gap:6px; max-width: 420px; }
+  .chip-grid { display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; width: 300px; }
+  .chip {
+    font-family: inherit; font-size: 12.5px; color: var(--text-primary);
+    padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface-1); cursor:pointer; white-space:nowrap; text-align:center;
+    transition: background .12s ease, color .12s ease, border-color .12s ease;
   }
+  .chip-grid .chip { padding: 6px 4px; }
+  .chip:hover:not(.active) { background: var(--page); }
+  .chip.active { background: var(--series-1); border-color: var(--series-1); color:#fff; font-weight:600; }
   .filters .reset {
-    margin-left:auto; font-size:12px; color: var(--series-1); background:none; border:none;
-    cursor:pointer; font-weight:600; padding:7px 4px;
+    position:absolute; top:14px; right:16px;
+    font-size:12px; color: var(--series-1); background:none; border:none;
+    cursor:pointer; font-weight:600; padding:4px;
   }
   .filters .reset:hover { text-decoration: underline; }
 
@@ -89,13 +96,15 @@
   .chart-wrap { position:relative; }
 
   /* payment legend/donut */
-  .pay-legend { display:flex; flex-direction:column; gap:14px; margin-top: 10px; }
-  .pay-row { display:flex; flex-direction:column; gap:5px; }
-  .pay-item { display:flex; align-items:center; gap:8px; font-size:12.5px; }
-  .pay-dot { width:10px; height:10px; border-radius:50%; flex:none; }
-  .pay-item .pname { flex:1; }
-  .pay-item .pval { font-weight:600; font-variant-numeric: tabular-nums; }
-  .pay-item .ppct { color:var(--text-secondary); width:44px; text-align:right; }
+  .pay-legend { display:flex; flex-direction:column; gap:8px; margin-top: 6px; }
+  .pay-row { display:grid; grid-template-columns: 110px 1fr auto; align-items:center; gap:10px; }
+  .pay-row .bar-track { height:12px; }
+  .pay-name { display:flex; align-items:center; gap:6px; font-size:12px; overflow:hidden; }
+  .pay-dot { width:8px; height:8px; border-radius:50%; flex:none; }
+  .pay-name span.lbl { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pay-figs { display:flex; align-items:baseline; gap:8px; font-size:12px; white-space:nowrap; }
+  .pay-figs .pval { font-weight:600; font-variant-numeric: tabular-nums; }
+  .pay-figs .ppct { color:var(--text-secondary); width:38px; text-align:right; font-variant-numeric: tabular-nums; }
 
   table.topTable { width:100%; border-collapse: collapse; font-size: 13px; }
   table.topTable th {
@@ -109,16 +118,16 @@
 
   .empty { color: var(--text-secondary); font-size:13px; padding: 30px 0; text-align:center; }
 
-  footer.note { font-size:11.5px; color:var(--text-secondary); text-align:center; margin-top: 18px; }
-
   @media (max-width: 920px) {
     .kpis { grid-template-columns: repeat(2,1fr); }
     .grid { grid-template-columns: 1fr; }
     .bar-row { grid-template-columns: 140px 1fr 70px; }
+    .filter-groups { padding-right:0; }
+    .chip-grid { width:100%; }
   }
   @media print {
     body { background:#fff; }
-    .filters select, .filters .reset { display:none; }
+    .filters { display:none; }
   }
 </style>
 </head>
@@ -126,24 +135,25 @@
 <div class="wrap">
 
   <header class="top">
-    <div>
-      <h1>Painel de Vendas</h1>
-      <p>Dados consolidados Kiwify — atualizado conforme a planilha "Consolidado de Vendas - Rota"</p>
-    </div>
-    <div class="updated" id="rangeInfo"></div>
+    <h1>Painel de Vendas</h1>
   </header>
 
   <div class="filters">
-    <label>Ano
-      <select id="fYear"></select>
-    </label>
-    <label>Mês
-      <select id="fMonth"></select>
-    </label>
-    <label>Forma de pagamento
-      <select id="fPay"></select>
-    </label>
     <button class="reset" id="resetBtn">Limpar filtros</button>
+    <div class="filter-groups">
+      <div class="filter-group">
+        <div class="filter-label">Ano</div>
+        <div class="chip-row" id="fYear"></div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label">Mês</div>
+        <div class="chip-grid" id="fMonth"></div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label">Forma de pagamento</div>
+        <div class="chip-row" id="fPay"></div>
+      </div>
+    </div>
   </div>
 
   <div class="kpis">
@@ -186,7 +196,6 @@
     </table>
   </div>
 
-  <footer class="note">Painel gerado a partir da planilha de vendas (base Kiwify) — Vonheld Gestão</footer>
 </div>
 
 <script>
@@ -202,27 +211,39 @@ const PAY_COLORS = { pix:'var(--series-1)', mastercard:'var(--series-2)', visa:'
 const fmtBRL = (v) => v.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
 const fmtNum = (v) => v.toLocaleString('pt-BR');
 
+function buildChipGroup(container, options, allLabel){
+  container.innerHTML = `<button type="button" class="chip active" data-value="">${allLabel}</button>` +
+    options.map(o => `<button type="button" class="chip" data-value="${o.value}">${o.label}</button>`).join('');
+  container.querySelectorAll('.chip').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if(btn.classList.contains('active')) return;
+      container.querySelectorAll('.chip').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    });
+  });
+}
+
 function populateFilters(){
   const years = [...new Set(RAW.map(r=>r[1]))].sort((a,b)=>b-a);
-  const fYear = document.getElementById('fYear');
-  fYear.innerHTML = '<option value="">Todos os anos</option>' + years.map(y=>`<option value="${y}">${y}</option>`).join('');
+  buildChipGroup(document.getElementById('fYear'), years.map(y=>({value:String(y), label:String(y)})), 'Todos');
 
-  const fMonth = document.getElementById('fMonth');
-  fMonth.innerHTML = '<option value="">Todos os meses</option>' + [1,2,3,4,5,6,7,8,9,10,11,12].map(m=>`<option value="${m}">${MESES_FULL[m]}</option>`).join('');
+  const months = [1,2,3,4,5,6,7,8,9,10,11,12].map(m=>({value:String(m), label:MESES[m]}));
+  buildChipGroup(document.getElementById('fMonth'), months, 'Todos');
 
-  const payments = [...new Set(RAW.map(r=>r[4]))];
-  payments.sort((a,b)=> PAY_COLOR_ORDER.indexOf(a) - PAY_COLOR_ORDER.indexOf(b));
-  const fPay = document.getElementById('fPay');
-  fPay.innerHTML = '<option value="">Todas as formas</option>' + payments.map(p=>`<option value="${p}">${PAY_LABEL[p]||p}</option>`).join('');
+  const payments = [...new Set(RAW.map(r=>r[4]))].sort((a,b)=> PAY_COLOR_ORDER.indexOf(a) - PAY_COLOR_ORDER.indexOf(b));
+  buildChipGroup(document.getElementById('fPay'), payments.map(p=>({value:p, label:PAY_LABEL[p]||p})), 'Todas');
+}
 
-  const dates = RAW.map(r=>r[0]).sort();
-  document.getElementById('rangeInfo').textContent = `Período dos dados: ${dates[0].split('-').reverse().join('/')} a ${dates[dates.length-1].split('-').reverse().join('/')}`;
+function getActive(containerId){
+  const el = document.querySelector(`#${containerId} .chip.active`);
+  return el ? el.dataset.value : '';
 }
 
 function getFiltered(){
-  const y = document.getElementById('fYear').value;
-  const m = document.getElementById('fMonth').value;
-  const p = document.getElementById('fPay').value;
+  const y = getActive('fYear');
+  const m = getActive('fMonth');
+  const p = getActive('fPay');
   return RAW.filter(r =>
     (!y || String(r[1])===y) &&
     (!m || String(r[2])===m) &&
@@ -319,14 +340,16 @@ function renderPayments(data){
 
   legend.innerHTML = arr.map(p => `
     <div class="pay-row">
-      <div class="pay-item">
+      <div class="pay-name">
         <div class="pay-dot" style="background:${PAY_COLORS[p.pay]||'#999'}"></div>
-        <div class="pname">${PAY_LABEL[p.pay]||p.pay} <span style="color:var(--text-secondary);font-weight:400;">(${p.qtd})</span></div>
-        <div class="pval">${fmtBRL(p.total)}</div>
-        <div class="ppct">${total? (p.total/total*100).toFixed(1):'0.0'}%</div>
+        <span class="lbl">${PAY_LABEL[p.pay]||p.pay} (${p.qtd})</span>
       </div>
       <div class="bar-track">
         <div class="bar-fill" style="width:${total?(p.total/total*100):0}%; background:${PAY_COLORS[p.pay]||'#999'}"></div>
+      </div>
+      <div class="pay-figs">
+        <span class="pval">${fmtBRL(p.total)}</span>
+        <span class="ppct">${total? (p.total/total*100).toFixed(1):'0.0'}%</span>
       </div>
     </div>
   `).join('');
@@ -415,13 +438,12 @@ function renderTrend(data){
   });
 }
 
-document.getElementById('fYear').addEventListener('change', render);
-document.getElementById('fMonth').addEventListener('change', render);
-document.getElementById('fPay').addEventListener('change', render);
 document.getElementById('resetBtn').addEventListener('click', () => {
-  document.getElementById('fYear').value='';
-  document.getElementById('fMonth').value='';
-  document.getElementById('fPay').value='';
+  ['fYear','fMonth','fPay'].forEach(id => {
+    const container = document.getElementById(id);
+    container.querySelectorAll('.chip').forEach(b=>b.classList.remove('active'));
+    container.querySelector('.chip[data-value=""]').classList.add('active');
+  });
   render();
 });
 window.addEventListener('resize', () => render());
