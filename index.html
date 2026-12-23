@@ -92,7 +92,7 @@
 
   /* monthly trend chart (svg) */
   .chart-wrap { position:relative; flex:1; min-height:0; }
-  #trendChart { width:100%; height: 100%; display:block; overflow: visible; }
+  #trendChart, #prodTrendChart { width:100%; height: 100%; display:block; overflow: visible; }
   .trend-tooltip, .pay-tooltip {
     position:absolute; display:none; pointer-events:none;
     background: #191919; color:#fff; font-size:11.5px; padding:6px 9px; border-radius:6px;
@@ -135,6 +135,35 @@
 
   .empty { color: var(--text-secondary); font-size:13px; padding: 20px 0; text-align:center; }
 
+  .tabs { flex:none; display:flex; gap:18px; border-bottom:1px solid var(--border); }
+  .tab-btn {
+    font-family:inherit; font-size:12.5px; font-weight:600; color:var(--text-secondary);
+    background:none; border:none; padding:0 2px 8px; cursor:pointer; border-bottom:2px solid transparent;
+    margin-bottom:-1px;
+  }
+  .tab-btn.active { color:var(--text-primary); border-bottom-color:var(--series-1); }
+  .tab-btn:hover:not(.active) { color:var(--text-primary); }
+  .tab-panel { display:none; flex:1 1 auto; min-height:0; flex-direction:column; gap:10px; }
+  .tab-panel.active { display:flex; }
+
+  .prod-controls { flex:none; display:flex; flex-direction:row !important; align-items:center; gap:10px; padding:10px 16px; }
+  .prod-select {
+    font-family:inherit; font-size:13px; padding:7px 10px; border-radius:8px; border:1px solid var(--border);
+    background:var(--surface-1); color:var(--text-primary); max-width:460px; cursor:pointer;
+  }
+  .prod-legend { display:flex; gap:14px; flex:none; margin-bottom:2px; }
+  .prod-legend .item { display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text-secondary); }
+  .prod-legend .dot { width:8px; height:8px; border-radius:50%; flex:none; }
+
+  .matrix-wrap { flex:1; min-height:0; overflow:auto; }
+  table.matrix { width:100%; border-collapse:collapse; font-size:11.5px; font-variant-numeric:tabular-nums; }
+  table.matrix th, table.matrix td { padding:5px 8px; text-align:right; white-space:nowrap; }
+  table.matrix th { font-size:9.5px; text-transform:uppercase; letter-spacing:.02em; color:var(--text-secondary); font-weight:700; border-bottom:1px solid var(--grid); position:sticky; top:0; background:var(--surface-1); }
+  table.matrix th:first-child, table.matrix td:first-child { text-align:left; font-weight:700; }
+  table.matrix td.total, table.matrix th.total { font-weight:700; border-left:1px solid var(--grid); }
+  table.matrix tbody tr:nth-child(odd) { background: rgba(0,0,0,0.015); }
+  table.matrix td.zero { color: var(--baseline); }
+
   @media (max-width: 920px) {
     .wrap { height:auto; }
     .kpis { grid-template-columns: repeat(2,1fr); }
@@ -159,53 +188,88 @@
     </div>
   </header>
 
-  <div class="filters">
-    <button class="reset" id="resetBtn">Limpar filtros</button>
-    <div class="filter-groups">
-      <div class="filter-group">
-        <div class="filter-label">Ano</div>
-        <div class="chip-row" id="fYear"></div>
+  <div class="tabs">
+    <button type="button" class="tab-btn active" data-tab="geral">Visão Geral</button>
+    <button type="button" class="tab-btn" data-tab="produto">Análise por Produto</button>
+  </div>
+
+  <div class="tab-panel active" id="panelGeral">
+    <div class="filters">
+      <button class="reset" id="resetBtn">Limpar filtros</button>
+      <div class="filter-groups">
+        <div class="filter-group">
+          <div class="filter-label">Ano</div>
+          <div class="chip-row" id="fYear"></div>
+        </div>
+        <div class="filter-group">
+          <div class="filter-label">Mês</div>
+          <div class="chip-grid" id="fMonth"></div>
+        </div>
+        <div class="filter-group">
+          <div class="filter-label">Forma de pagamento</div>
+          <div class="chip-grid-pay" id="fPay"></div>
+        </div>
       </div>
-      <div class="filter-group">
-        <div class="filter-label">Mês</div>
-        <div class="chip-grid" id="fMonth"></div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="label">Faturamento</div><div class="value" id="kpiRevenue">—</div><div class="sub" id="kpiRevenueSub"></div></div>
+      <div class="kpi"><div class="label">Vendas</div><div class="value" id="kpiCount">—</div><div class="sub" id="kpiCountSub"></div></div>
+      <div class="kpi"><div class="label">Ticket médio</div><div class="value" id="kpiAvg">—</div><div class="sub">por venda</div></div>
+      <div class="kpi"><div class="label">Produto mais vendido</div><div class="value" id="kpiTop" style="font-size:16px;">—</div><div class="sub" id="kpiTopSub"></div></div>
+    </div>
+
+    <div class="main-grid">
+      <div class="card">
+        <h2>Top 10 produtos mais vendidos</h2>
+        <div class="top-table">
+          <div class="top-head">
+            <span>#</span><span>Produto</span><span>Qtd.</span><span>Faturamento</span><span>Ticket méd.</span><span>%</span><span title="% recolocados (Sim) entre as respostas preenchidas na coluna Recolocado?">Recoloc.</span>
+          </div>
+          <div class="top-body" id="topBody"></div>
+        </div>
       </div>
-      <div class="filter-group">
-        <div class="filter-label">Forma de pagamento</div>
-        <div class="chip-grid-pay" id="fPay"></div>
+      <div class="right-col">
+        <div class="card">
+          <h2>Faturamento por mês</h2>
+          <div class="chart-wrap">
+            <svg id="trendChart"></svg>
+            <div class="trend-tooltip" id="trendTooltip"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Forma de pagamento</h2>
+          <div class="pay-legend" id="payLegend"></div>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="kpis">
-    <div class="kpi"><div class="label">Faturamento</div><div class="value" id="kpiRevenue">—</div><div class="sub" id="kpiRevenueSub"></div></div>
-    <div class="kpi"><div class="label">Vendas</div><div class="value" id="kpiCount">—</div><div class="sub" id="kpiCountSub"></div></div>
-    <div class="kpi"><div class="label">Ticket médio</div><div class="value" id="kpiAvg">—</div><div class="sub">por venda</div></div>
-    <div class="kpi"><div class="label">Produto mais vendido</div><div class="value" id="kpiTop" style="font-size:16px;">—</div><div class="sub" id="kpiTopSub"></div></div>
-  </div>
+  <div class="tab-panel" id="panelProduto">
+    <div class="card prod-controls">
+      <div class="filter-label" style="margin:0;">Produto</div>
+      <select id="prodSelect" class="prod-select"></select>
+    </div>
 
-  <div class="main-grid">
-    <div class="card">
-      <h2>Top 10 produtos mais vendidos</h2>
-      <div class="top-table">
-        <div class="top-head">
-          <span>#</span><span>Produto</span><span>Qtd.</span><span>Faturamento</span><span>Ticket méd.</span><span>%</span><span title="% recolocados (Sim) entre as respostas preenchidas na coluna Recolocado?">Recoloc.</span>
-        </div>
-        <div class="top-body" id="topBody"></div>
+    <div class="kpis">
+      <div class="kpi"><div class="label">Faturamento total</div><div class="value" id="pkRevenue">—</div><div class="sub" id="pkRevenueSub"></div></div>
+      <div class="kpi"><div class="label">Vendas</div><div class="value" id="pkCount">—</div><div class="sub">no histórico</div></div>
+      <div class="kpi"><div class="label">Ticket médio</div><div class="value" id="pkAvg">—</div><div class="sub">por venda</div></div>
+      <div class="kpi"><div class="label">Melhor mês</div><div class="value" id="pkBest" style="font-size:16px;">—</div><div class="sub" id="pkBestSub"></div></div>
+    </div>
+
+    <div class="card" style="flex:1.1; min-height:0;">
+      <h2>Faturamento por mês — comparação entre anos</h2>
+      <div class="prod-legend" id="prodLegend"></div>
+      <div class="chart-wrap">
+        <svg id="prodTrendChart"></svg>
+        <div class="trend-tooltip" id="prodTrendTooltip"></div>
       </div>
     </div>
-    <div class="right-col">
-      <div class="card">
-        <h2>Faturamento por mês</h2>
-        <div class="chart-wrap">
-          <svg id="trendChart"></svg>
-          <div class="trend-tooltip" id="trendTooltip"></div>
-        </div>
-      </div>
-      <div class="card">
-        <h2>Forma de pagamento</h2>
-        <div class="pay-legend" id="payLegend"></div>
-      </div>
+
+    <div class="card" style="flex:1; min-height:0;">
+      <h2>Detalhamento mensal por ano</h2>
+      <div class="matrix-wrap" id="prodMatrixWrap"></div>
     </div>
   </div>
 
@@ -472,6 +536,178 @@ function renderTrend(data){
   });
 }
 
+// ---- Análise por Produto tab ----
+function populateProductSelect(){
+  const sel = document.getElementById('prodSelect');
+  const totals = {};
+  RAW.forEach(r=>{ totals[r[3]] = (totals[r[3]]||0) + r[5]; });
+  const products = Object.keys(totals).sort((a,b)=> totals[b]-totals[a]);
+  const prevValue = sel.value;
+  sel.innerHTML = products.map(p => `<option value="${p.replace(/"/g,'&quot;')}">${shortName(p)}</option>`).join('');
+  if(prevValue && products.includes(prevValue)) sel.value = prevValue;
+  else sel.selectedIndex = 0;
+}
+
+function renderProductTab(){
+  const sel = document.getElementById('prodSelect');
+  const produto = sel.value;
+  const data = RAW.filter(r => r[3] === produto);
+  renderProductKpis(data);
+  renderProductTrend(data);
+  renderProductMatrix(data);
+}
+
+function renderProductKpis(data){
+  const total = data.reduce((s,r)=>s+r[5],0);
+  const count = data.length;
+  const avg = count ? total/count : 0;
+  document.getElementById('pkRevenue').textContent = fmtBRL(total);
+  document.getElementById('pkRevenueSub').textContent = count ? `${count} venda${count>1?'s':''} no total` : 'sem vendas';
+  document.getElementById('pkCount').textContent = fmtNum(count);
+  document.getElementById('pkAvg').textContent = count ? fmtBRL(avg) : '—';
+
+  const byMonth = {};
+  data.forEach(r=>{
+    const key = monthKey(r[1], r[2]);
+    if(!byMonth[key]) byMonth[key] = {y:r[1], m:r[2], total:0};
+    byMonth[key].total += r[5];
+  });
+  const months = Object.values(byMonth).sort((a,b)=>b.total-a.total);
+  const best = months[0];
+  document.getElementById('pkBest').textContent = best ? `${MESES[best.m]}/${String(best.y).slice(2)}` : '—';
+  document.getElementById('pkBestSub').textContent = best ? fmtBRL(best.total) : '';
+}
+
+function renderProductTrend(data){
+  const svg = document.getElementById('prodTrendChart');
+  const tooltip = document.getElementById('prodTrendTooltip');
+  const legend = document.getElementById('prodLegend');
+  const W = svg.clientWidth || 900, H = svg.clientHeight || 160;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = '';
+  legend.innerHTML = '';
+
+  if(!data.length){
+    svg.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#666" font-size="13">Sem vendas para este produto</text>`;
+    return;
+  }
+
+  const years = [...new Set(data.map(r=>r[1]))].sort((a,b)=>a-b);
+  const colorVars = ['var(--series-1)','var(--series-2)','var(--series-3)','var(--series-4)','var(--series-5)'];
+  const byYearMonth = {};
+  years.forEach(y => { byYearMonth[y] = Array(13).fill(0); });
+  data.forEach(r => { byYearMonth[r[1]][r[2]] += r[5]; });
+
+  const maxVal = Math.max(1, ...years.flatMap(y => byYearMonth[y].slice(1)));
+  const padL = 42, padR = 44, padT = 10, padB = 22;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const slot = plotW / 11;
+
+  const niceMax = (() => {
+    const magnitude = Math.pow(10, Math.floor(Math.log10(maxVal||1)));
+    const steps = [1,2,2.5,5,10];
+    for(const s of steps){ if(maxVal <= s*magnitude) return s*magnitude; }
+    return maxVal*1.1;
+  })();
+
+  let gridHtml = '';
+  const ticks = 4;
+  for(let i=0;i<=ticks;i++){
+    const val = niceMax * i/ticks;
+    const y = padT + plotH - (val/niceMax)*plotH;
+    gridHtml += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--grid)" stroke-width="1"/>`;
+    gridHtml += `<text x="${padL-6}" y="${y+3}" text-anchor="end" font-size="9.5" fill="var(--text-secondary)">${val>=1000? (val/1000).toFixed(val%1000===0?0:1)+'k' : Math.round(val)}</text>`;
+  }
+  let labelsHtml = '';
+  for(let m=1;m<=12;m++){
+    const x = padL + (m-1)*slot;
+    labelsHtml += `<text x="${x}" y="${H-padB+13}" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">${MESES[m]}</text>`;
+  }
+
+  let linesHtml = '';
+  let dotsHtml = '';
+  let legendHtml = '';
+  years.forEach((y, yi) => {
+    const color = colorVars[yi % colorVars.length];
+    const pts = [];
+    for(let m=1;m<=12;m++){
+      const x = padL + (m-1)*slot;
+      const val = byYearMonth[y][m];
+      const yy = padT + plotH - (val/niceMax)*plotH;
+      pts.push(`${x},${yy}`);
+    }
+    linesHtml += `<polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    for(let m=1;m<=12;m++){
+      const x = padL + (m-1)*slot;
+      const val = byYearMonth[y][m];
+      const yy = padT + plotH - (val/niceMax)*plotH;
+      dotsHtml += `<circle data-y="${y}" data-m="${m}" cx="${x}" cy="${yy}" r="3" fill="${color}" style="cursor:pointer"/>`;
+    }
+    const lastVal = byYearMonth[y][12];
+    const lastX = padL + 11*slot;
+    const lastY = padT + plotH - (lastVal/niceMax)*plotH;
+    linesHtml += `<text x="${lastX+6}" y="${lastY+4}" font-size="10.5" font-weight="700" fill="${color}">${y}</text>`;
+    legendHtml += `<div class="item"><div class="dot" style="background:${color}"></div>${y}</div>`;
+  });
+
+  legend.innerHTML = legendHtml;
+  svg.innerHTML = `${gridHtml}<line x1="${padL}" y1="${padT+plotH}" x2="${W-padR}" y2="${padT+plotH}" stroke="var(--baseline)" stroke-width="1"/>${linesHtml}${dotsHtml}${labelsHtml}`;
+
+  svg.querySelectorAll('circle').forEach(c => {
+    c.addEventListener('mouseenter', () => {
+      const y = c.dataset.y, m = +c.dataset.m;
+      const val = byYearMonth[y][m];
+      tooltip.style.display = 'block';
+      tooltip.innerHTML = `<b>${MESES_FULL[m]} ${y}</b><br>${fmtBRL(val)}`;
+    });
+    c.addEventListener('mousemove', (e) => {
+      const rectBox = svg.getBoundingClientRect();
+      tooltip.style.left = (e.clientX - rectBox.left) + 'px';
+      tooltip.style.top = (e.clientY - rectBox.top - 10) + 'px';
+    });
+    c.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+  });
+}
+
+function renderProductMatrix(data){
+  const wrap = document.getElementById('prodMatrixWrap');
+  if(!data.length){
+    wrap.innerHTML = '<div class="empty">Sem dados para este produto</div>';
+    return;
+  }
+  const years = [...new Set(data.map(r=>r[1]))].sort((a,b)=>b-a);
+  const byYearMonth = {};
+  years.forEach(y => { byYearMonth[y] = Array(13).fill(0); });
+  data.forEach(r => { byYearMonth[r[1]][r[2]] += r[5]; });
+
+  const head = '<tr><th>Ano</th>' + MESES.slice(1).map(m=>`<th>${m}</th>`).join('') + '<th class="total">Total</th></tr>';
+  const rows = years.map(y => {
+    let rowTotal = 0;
+    const cells = [];
+    for(let m=1;m<=12;m++){
+      const v = byYearMonth[y][m];
+      rowTotal += v;
+      cells.push(v > 0 ? `<td>${fmtBRL(v)}</td>` : `<td class="zero">—</td>`);
+    }
+    return `<tr><th>${y}</th>${cells.join('')}<td class="total">${fmtBRL(rowTotal)}</td></tr>`;
+  }).join('');
+  wrap.innerHTML = `<table class="matrix"><thead>${head}</thead><tbody>${rows}</tbody></table>`;
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if(btn.classList.contains('active')) return;
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    const panelId = btn.dataset.tab === 'geral' ? 'panelGeral' : 'panelProduto';
+    document.getElementById(panelId).classList.add('active');
+    if(btn.dataset.tab === 'produto') renderProductTab();
+  });
+});
+
+document.getElementById('prodSelect').addEventListener('change', renderProductTab);
+
 document.getElementById('resetBtn').addEventListener('click', () => {
   ['fYear','fMonth','fPay'].forEach(id => {
     const container = document.getElementById(id);
@@ -480,7 +716,10 @@ document.getElementById('resetBtn').addEventListener('click', () => {
   });
   render();
 });
-window.addEventListener('resize', () => render());
+window.addEventListener('resize', () => {
+  render();
+  if(document.getElementById('panelProduto').classList.contains('active')) renderProductTab();
+});
 
 // ---- live data from the spreadsheet (Dashboard_Dados tab, published to the web) ----
 const SHEET_PUB_ID = '2PACX-1vTWHlJM8ZhbQV0o-X5-KuywKmqPL5Gqt6f3ujq6jJZdLoXJU9aMo7SKHwgtmuzwPVT2keeHPkWcLbKf';
@@ -557,6 +796,8 @@ async function fetchLiveData(){
     setStatus('live', `Dados ao vivo da planilha · atualizado às ${now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`);
     populateFilters();
     render();
+    populateProductSelect();
+    if(document.getElementById('panelProduto').classList.contains('active')) renderProductTab();
   } catch(e){
     console.warn('Não foi possível buscar dados ao vivo:', e);
     setStatus('offline', 'Mostrando dados salvos (sem conexão com a planilha) · clique em Atualizar para tentar de novo');
@@ -569,6 +810,7 @@ document.getElementById('refreshBtn').addEventListener('click', fetchLiveData);
 
 populateFilters();
 render();
+populateProductSelect();
 fetchLiveData();
 </script>
 </body>
