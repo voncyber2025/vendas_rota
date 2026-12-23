@@ -23,106 +23,109 @@
     --seq-100:#cce3fd; --seq-200:#9dc8f7; --seq-300:#6aabf1; --seq-400:#338ced; --seq-450:#257de0; --seq-550:#1b64be;
   }
   * { box-sizing: border-box; }
-  html,body { margin:0; padding:0; }
+  html,body { margin:0; padding:0; height:100%; }
   body {
     background: var(--page);
     color: var(--text-primary);
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 1280px; margin: 0 auto; padding: 28px 24px 60px; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 14px 20px; height:100vh; display:flex; flex-direction:column; gap:10px; }
 
-  header.top { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:22px; }
-  header.top h1 { font-size: 22px; font-weight: 700; margin: 0; }
+  header.top { flex:none; }
+  header.top h1 { font-size: 18px; font-weight: 700; margin: 0; }
 
   .filters {
-    display:flex; flex-direction:column; gap:14px;
+    flex:none; display:flex; flex-direction:column; gap:8px;
     background: var(--surface-1); border:1px solid var(--border);
-    border-radius: 10px; padding: 14px 16px; margin-bottom: 20px;
-    position: relative;
+    border-radius: 10px; padding: 9px 14px; position: relative;
   }
-  .filter-groups { display:flex; gap:22px; flex-wrap:wrap; align-items:flex-start; padding-right: 110px; }
-  .filter-label { font-size:11.5px; color:var(--text-secondary); font-weight:700; text-transform:uppercase; letter-spacing:.02em; margin-bottom:7px; }
-  .chip-row { display:flex; flex-wrap:wrap; gap:6px; max-width: 420px; }
-  .chip-grid { display:grid; grid-template-columns: repeat(6, 1fr); gap:6px; width: 440px; }
-  .chip-grid-pay { display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; width: 320px; }
+  .filter-groups { display:flex; gap:20px; flex-wrap:wrap; align-items:flex-start; padding-right: 100px; }
+  .filter-label { font-size:10.5px; color:var(--text-secondary); font-weight:700; text-transform:uppercase; letter-spacing:.02em; margin-bottom:5px; }
+  .chip-row { display:flex; flex-wrap:wrap; gap:5px; max-width: 420px; }
+  .chip-grid { display:grid; grid-template-columns: repeat(6, 1fr); gap:5px; width: 420px; }
+  .chip-grid-pay { display:grid; grid-template-columns: repeat(3, 1fr); gap:5px; width: 300px; }
   .chip {
-    font-family: inherit; font-size: 12.5px; color: var(--text-primary);
-    padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+    font-family: inherit; font-size: 11.5px; color: var(--text-primary); line-height:1;
+    padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
     background: var(--surface-1); cursor:pointer; white-space:nowrap; text-align:center;
     transition: background .12s ease, color .12s ease, border-color .12s ease;
   }
-  .chip-grid .chip, .chip-grid-pay .chip { padding: 6px 4px; }
+  .chip-grid .chip, .chip-grid-pay .chip { padding: 5px 4px; }
   .chip:hover:not(.active) { background: var(--page); }
   .chip.active { background: var(--series-1); border-color: var(--series-1); color:#fff; font-weight:600; }
   .filters .reset {
-    position:absolute; top:14px; right:16px;
-    font-size:12px; color: var(--series-1); background:none; border:none;
+    position:absolute; top:9px; right:14px;
+    font-size:11.5px; color: var(--series-1); background:none; border:none;
     cursor:pointer; font-weight:600; padding:4px;
   }
   .filters .reset:hover { text-decoration: underline; }
 
-  .kpis { display:grid; grid-template-columns: repeat(4, 1fr); gap:14px; margin-bottom: 20px; }
+  .kpis { flex:none; display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; }
   .kpi {
-    background: var(--surface-1); border:1px solid var(--border); border-radius: 12px;
-    padding: 16px 18px;
+    background: var(--surface-1); border:1px solid var(--border); border-radius: 10px;
+    padding: 9px 14px;
   }
-  .kpi .label { font-size:12px; color:var(--text-secondary); font-weight:600; text-transform:uppercase; letter-spacing:.02em; }
-  .kpi .value { font-size: 26px; font-weight:700; margin-top:6px; line-height:1.15; }
-  .kpi .sub { font-size:12px; color:var(--text-secondary); margin-top:4px; }
+  .kpi .label { font-size:10.5px; color:var(--text-secondary); font-weight:600; text-transform:uppercase; letter-spacing:.02em; }
+  .kpi .value { font-size: 20px; font-weight:700; margin-top:2px; line-height:1.15; }
+  .kpi .sub { font-size:11px; color:var(--text-secondary); margin-top:1px; }
 
-  .grid { display:grid; grid-template-columns: 1.4fr 1fr; gap:14px; margin-bottom:14px; }
+  .main-grid { flex:1 1 auto; min-height:0; display:grid; grid-template-columns: 1.3fr 1fr; gap:10px; }
+  .right-col { display:flex; flex-direction:column; gap:10px; min-height:0; }
+  .right-col .card:first-child { flex: 1.15; min-height:0; }
+  .right-col .card:last-child { flex: 1; min-height:0; }
   .card {
     background: var(--surface-1); border:1px solid var(--border); border-radius: 12px;
-    padding: 18px 20px;
+    padding: 12px 16px; display:flex; flex-direction:column; min-height:0;
   }
-  .card h2 { font-size:14px; font-weight:700; margin:0 0 2px; }
-  .card .hint { font-size:12px; color:var(--text-secondary); margin:0 0 14px; }
-
-  /* bar chart (divs) */
-  .bars { display:flex; flex-direction:column; gap:10px; }
-  .bar-row { display:grid; grid-template-columns: 220px 1fr 86px; align-items:center; gap:10px; }
-  .bar-row .name { font-size:12.5px; color:var(--text-primary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .bar-track { position:relative; height:18px; background:var(--grid); border-radius:4px; overflow:hidden; }
-  .bar-fill { position:absolute; left:0; top:0; height:100%; border-radius:4px; background:var(--series-1); transition: width .25s ease; }
-  .bar-row .val { font-size:12.5px; font-weight:600; text-align:right; font-variant-numeric: tabular-nums; }
+  .card h2 { font-size:12.5px; font-weight:700; margin:0 0 6px; flex:none; }
 
   /* monthly trend chart (svg) */
-  #trendChart { width:100%; height: 230px; display:block; overflow: visible; }
+  .chart-wrap { position:relative; flex:1; min-height:0; }
+  #trendChart { width:100%; height: 100%; display:block; overflow: visible; }
   .trend-tooltip, .pay-tooltip {
     position:absolute; display:none; pointer-events:none;
     background: #191919; color:#fff; font-size:11.5px; padding:6px 9px; border-radius:6px;
     white-space:nowrap; z-index: 5; transform: translate(-50%, -100%); font-variant-numeric: tabular-nums;
   }
-  .chart-wrap { position:relative; }
 
-  /* payment legend/donut */
-  .pay-legend { display:flex; flex-direction:column; gap:8px; margin-top: 6px; }
-  .pay-row { display:grid; grid-template-columns: 110px 1fr auto; align-items:center; gap:10px; }
-  .pay-row .bar-track { height:12px; }
-  .pay-name { display:flex; align-items:center; gap:6px; font-size:12px; overflow:hidden; }
-  .pay-dot { width:8px; height:8px; border-radius:50%; flex:none; }
+  .bar-track { position:relative; height:14px; background:var(--grid); border-radius:4px; overflow:hidden; }
+  .bar-fill { position:absolute; left:0; top:0; height:100%; border-radius:4px; background:var(--series-1); transition: width .25s ease; }
+
+  /* payment legend */
+  .pay-legend { display:flex; flex-direction:column; justify-content:space-evenly; gap:6px; flex:1; min-height:0; }
+  .pay-row { display:grid; grid-template-columns: 108px 1fr auto; align-items:center; gap:8px; }
+  .pay-row .bar-track { height:10px; }
+  .pay-name { display:flex; align-items:center; gap:6px; font-size:11.5px; overflow:hidden; }
+  .pay-dot { width:7px; height:7px; border-radius:50%; flex:none; }
   .pay-name span.lbl { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .pay-figs { display:flex; align-items:baseline; gap:8px; font-size:12px; white-space:nowrap; }
+  .pay-figs { display:flex; align-items:baseline; gap:7px; font-size:11.5px; white-space:nowrap; }
   .pay-figs .pval { font-weight:600; font-variant-numeric: tabular-nums; }
-  .pay-figs .ppct { color:var(--text-secondary); width:38px; text-align:right; font-variant-numeric: tabular-nums; }
+  .pay-figs .ppct { color:var(--text-secondary); width:36px; text-align:right; font-variant-numeric: tabular-nums; }
 
-  table.topTable { width:100%; border-collapse: collapse; font-size: 13px; }
-  table.topTable th {
-    text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.02em;
-    color: var(--text-secondary); font-weight:600; padding: 0 10px 8px; border-bottom:1px solid var(--grid);
-  }
-  table.topTable td { padding: 9px 10px; border-bottom: 1px solid var(--grid); }
-  table.topTable tr:last-child td { border-bottom:none; }
-  table.topTable td.num { text-align:right; font-variant-numeric: tabular-nums; }
-  table.topTable td.rank { color:var(--text-secondary); width:28px; }
+  /* top products — merged bars + detail */
+  .top-table { flex:1; min-height:0; display:flex; flex-direction:column; }
+  .top-head, .top-row { display:grid; grid-template-columns: 18px 1fr 42px 78px 70px 42px; gap:8px; align-items:center; }
+  .top-head { font-size:9.5px; text-transform:uppercase; letter-spacing:.02em; color:var(--text-secondary); font-weight:700; padding-bottom:5px; border-bottom:1px solid var(--grid); flex:none; }
+  .top-head span { text-align:right; }
+  .top-head span:first-child, .top-head span:nth-child(2) { text-align:left; }
+  .top-body { flex:1; min-height:0; display:flex; flex-direction:column; justify-content:space-evenly; overflow:hidden; }
+  .top-row { padding:3px 0; }
+  .top-row .rank { color:var(--text-secondary); font-size:10.5px; }
+  .top-row .name-cell { overflow:hidden; }
+  .top-row .pname { font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .top-row .mini-bar { height:4px; border-radius:2px; background:var(--grid); margin-top:3px; overflow:hidden; }
+  .top-row .mini-bar .fill { height:100%; border-radius:2px; background:var(--series-1); }
+  .top-row .num { text-align:right; font-variant-numeric: tabular-nums; font-size:11.5px; }
+  .top-row .num.strong { font-weight:600; }
+  .top-row .num.pct { color:var(--text-secondary); font-size:11px; }
 
-  .empty { color: var(--text-secondary); font-size:13px; padding: 30px 0; text-align:center; }
+  .empty { color: var(--text-secondary); font-size:13px; padding: 20px 0; text-align:center; }
 
   @media (max-width: 920px) {
+    .wrap { height:auto; }
     .kpis { grid-template-columns: repeat(2,1fr); }
-    .grid { grid-template-columns: 1fr; }
-    .bar-row { grid-template-columns: 140px 1fr 70px; }
+    .main-grid { grid-template-columns: 1fr; }
     .filter-groups { padding-right:0; }
     .chip-grid, .chip-grid-pay { width:100%; }
   }
@@ -164,37 +167,29 @@
     <div class="kpi"><div class="label">Produto mais vendido</div><div class="value" id="kpiTop" style="font-size:16px;">—</div><div class="sub" id="kpiTopSub"></div></div>
   </div>
 
-  <div class="card" style="margin-bottom:14px;">
-    <h2>Faturamento por mês</h2>
-    <p class="hint">Receita total (R$) por mês no período filtrado</p>
-    <div class="chart-wrap">
-      <svg id="trendChart"></svg>
-      <div class="trend-tooltip" id="trendTooltip"></div>
-    </div>
-  </div>
-
-  <div class="grid">
+  <div class="main-grid">
     <div class="card">
       <h2>Top 10 produtos mais vendidos</h2>
-      <p class="hint">Por faturamento total, no período filtrado</p>
-      <div class="bars" id="topBars"></div>
+      <div class="top-table">
+        <div class="top-head">
+          <span>#</span><span>Produto</span><span>Qtd.</span><span>Faturamento</span><span>Ticket méd.</span><span>%</span>
+        </div>
+        <div class="top-body" id="topBody"></div>
+      </div>
     </div>
-    <div class="card">
-      <h2>Forma de pagamento</h2>
-      <p class="hint">Participação no faturamento filtrado</p>
-      <div class="pay-legend" id="payLegend"></div>
+    <div class="right-col">
+      <div class="card">
+        <h2>Faturamento por mês</h2>
+        <div class="chart-wrap">
+          <svg id="trendChart"></svg>
+          <div class="trend-tooltip" id="trendTooltip"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Forma de pagamento</h2>
+        <div class="pay-legend" id="payLegend"></div>
+      </div>
     </div>
-  </div>
-
-  <div class="card">
-    <h2>Detalhamento — Top 10 produtos</h2>
-    <p class="hint">Quantidade, faturamento e ticket médio por produto</p>
-    <table class="topTable" id="topTable">
-      <thead>
-        <tr><th class="rank">#</th><th>Produto</th><th style="text-align:right">Qtd.</th><th style="text-align:right">Faturamento</th><th style="text-align:right">Ticket médio</th><th style="text-align:right">% do total</th></tr>
-      </thead>
-      <tbody id="topTableBody"></tbody>
-    </table>
   </div>
 
 </div>
@@ -292,33 +287,26 @@ function aggregateByProduct(data){
 function renderTop(data){
   const agg = aggregateByProduct(data).slice(0,10);
   const maxVal = agg.length ? agg[0].total : 0;
-  const bars = document.getElementById('topBars');
-  const tbody = document.getElementById('topTableBody');
+  const body = document.getElementById('topBody');
   const grandTotal = data.reduce((s,r)=>s+r[5],0);
 
   if(!agg.length){
-    bars.innerHTML = '<div class="empty">Sem dados para os filtros selecionados</div>';
-    tbody.innerHTML = '<tr><td colspan="6" class="empty">Sem dados para os filtros selecionados</td></tr>';
+    body.innerHTML = '<div class="empty">Sem dados para os filtros selecionados</div>';
     return;
   }
 
-  bars.innerHTML = agg.map(p => `
-    <div class="bar-row" title="${p.produto} — ${fmtBRL(p.total)} (${p.qtd} vendas)">
-      <div class="name">${p.produto}</div>
-      <div class="bar-track"><div class="bar-fill" style="width:${maxVal? (p.total/maxVal*100):0}%"></div></div>
-      <div class="val">${fmtBRL(p.total)}</div>
+  body.innerHTML = agg.map((p,i) => `
+    <div class="top-row" title="${p.produto} — ${fmtBRL(p.total)} (${p.qtd} vendas)">
+      <div class="rank">${i+1}</div>
+      <div class="name-cell">
+        <div class="pname">${p.produto}</div>
+        <div class="mini-bar"><div class="fill" style="width:${maxVal? (p.total/maxVal*100):0}%"></div></div>
+      </div>
+      <div class="num">${fmtNum(p.qtd)}</div>
+      <div class="num strong">${fmtBRL(p.total)}</div>
+      <div class="num">${fmtBRL(p.total/p.qtd)}</div>
+      <div class="num pct">${grandTotal? (p.total/grandTotal*100).toFixed(1):'0.0'}%</div>
     </div>
-  `).join('');
-
-  tbody.innerHTML = agg.map((p,i) => `
-    <tr>
-      <td class="rank">${i+1}</td>
-      <td>${p.produto}</td>
-      <td class="num">${fmtNum(p.qtd)}</td>
-      <td class="num">${fmtBRL(p.total)}</td>
-      <td class="num">${fmtBRL(p.total/p.qtd)}</td>
-      <td class="num">${grandTotal? (p.total/grandTotal*100).toFixed(1):'0.0'}%</td>
-    </tr>
   `).join('');
 }
 
@@ -361,7 +349,7 @@ function monthKey(y,m){ return `${y}-${String(m).padStart(2,'0')}`; }
 function renderTrend(data){
   const svg = document.getElementById('trendChart');
   const tooltip = document.getElementById('trendTooltip');
-  const W = svg.clientWidth || 900, H = 230;
+  const W = svg.clientWidth || 900, H = svg.clientHeight || 160;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.innerHTML = '';
 
@@ -380,7 +368,7 @@ function renderTrend(data){
   });
   const months = Object.values(map).sort((a,b)=> (a.y-b.y) || (a.m-b.m));
 
-  const padL = 56, padR = 16, padT = 14, padB = 34;
+  const padL = 42, padR = 10, padT = 10, padB = 22;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const maxVal = Math.max(...months.map(m=>m.total), 1);
   const n = months.length;
@@ -400,17 +388,27 @@ function renderTrend(data){
     const val = niceMax * i/ticks;
     const y = padT + plotH - (val/niceMax)*plotH;
     gridHtml += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--grid)" stroke-width="1"/>`;
-    gridHtml += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--text-secondary)">${val>=1000? (val/1000).toFixed(val%1000===0?0:1)+'k' : Math.round(val)}</text>`;
+    gridHtml += `<text x="${padL-6}" y="${y+3}" text-anchor="end" font-size="9.5" fill="var(--text-secondary)">${val>=1000? (val/1000).toFixed(val%1000===0?0:1)+'k' : Math.round(val)}</text>`;
   }
 
   let barsHtml = '';
   let labelsHtml = '';
+  const labelStep = Math.max(1, Math.ceil(30/slot));
+  const shownLabels = [];
+  for(let i=0;i<months.length;i+=labelStep) shownLabels.push(i);
+  if(shownLabels[shownLabels.length-1] !== months.length-1){
+    if(months.length-1 - shownLabels[shownLabels.length-1] < labelStep) shownLabels.pop();
+    shownLabels.push(months.length-1);
+  }
+  const shownSet = new Set(shownLabels);
   months.forEach((m,i) => {
     const x = padL + i*slot + (slot-barW)/2;
     const h = (m.total/niceMax)*plotH;
     const y = padT + plotH - h;
     barsHtml += `<rect data-i="${i}" x="${x}" y="${y}" width="${barW}" height="${Math.max(h,1)}" rx="3" fill="var(--series-1)" style="cursor:pointer"/>`;
-    labelsHtml += `<text x="${x+barW/2}" y="${H-padB+18}" text-anchor="middle" font-size="11" fill="var(--text-secondary)">${MESES[m.m]}/${String(m.y).slice(2)}</text>`;
+    if(shownSet.has(i)){
+      labelsHtml += `<text x="${x+barW/2}" y="${H-padB+13}" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">${MESES[m.m]}/${String(m.y).slice(2)}</text>`;
+    }
   });
 
   svg.innerHTML = `
